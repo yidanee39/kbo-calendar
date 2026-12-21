@@ -339,4 +339,4 @@ erDiagram
 - **문의는 카카오톡 채널 1:1 채팅**으로 받아요. [문의하기]를 누르면 채널 채팅 링크가 새 탭으로 열려요.
   - 사이트는 문의 내용·연락처를 저장하지 않아요. 문의 테이블, 도배 방지, Turnstile이 필요 없어요.
   - 채널 개설과 1:1 채팅은 무료예요. 채팅 가능 시간, 차단은 카카오톡 채널 관리자센터에서 해요.
-- 채널 주소는 `src/components/Footer.jsx`의 `KAKAO_CHANNEL_CHAT_URL`에 넣어요. 비어 있으면 "개발 중입니다" 알림이 떠요.
+- 채널 채팅 주소: https://pf.kakao.com/_xmmkDX/chat (`src/components/Footer.jsx`의 `KAKAO_CHANNEL_CHAT_URL`). 비우면 "개발 중입니다" 알림이 떠요.
