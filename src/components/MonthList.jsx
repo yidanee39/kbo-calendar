@@ -1,7 +1,9 @@
 import { DATE_KEYS, formatDate, gamesOn, monthOf } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
+import { useDiaryContext } from "../lib/diaries.jsx";
 
 export default function MonthList({ month, teams }) {
+  const { byGame } = useDiaryContext();
   const days = DATE_KEYS.filter((k) => monthOf(k) === month)
     .map((k) => ({ key: k, list: gamesOn(k, teams) }))
     .filter((d) => d.list.length);
@@ -27,7 +29,7 @@ export default function MonthList({ month, teams }) {
             </h3>
             <ul className="games">
               {list.map((g) => (
-                <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />
+                <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} keepSlot={list.some((x) => !x.ghost && byGame[x.k])} />
               ))}
             </ul>
           </div>

@@ -26,7 +26,8 @@ function StatusBadge({ game }) {
 
 // canWrite: 아직 안 쓴 경기에 [✏️] 버튼을 보여 줄지(날짜 카드에서 로그인했을 때).
 // 써 둔 경기는 어디서든 이모지가 보이고, 누르면 고칠 수 있어요.
-export default function GameRow({ game, teams, canWrite = false }) {
+// keepSlot: 같은 날 다른 줄에 버튼이 있으면, 없는 줄도 자리를 비워 구장 글자를 맞춰요.
+export default function GameRow({ game, teams, canWrite = false, keepSlot = false }) {
   const { byGame, openForGame } = useDiaryContext();
   const mine = game.ghost ? null : byGame[game.k];
   const writable = canWrite && !game.ghost && game.status !== "cancelled";
@@ -52,6 +53,7 @@ export default function GameRow({ game, teams, canWrite = false }) {
         )}
         {game.s}
       </span>
+      {!mine && !writable && keepSlot && <span className="row-record empty" />}
       {(mine || writable) && (
         <button
           className={`row-record${mine ? " has" : ""}`}

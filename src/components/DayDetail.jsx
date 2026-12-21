@@ -31,7 +31,7 @@ export default function DayDetail({ dateKey, teams }) {
       {list.length ? (
         <ul className="games">
           {list.map((g) => (
-            <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} canWrite={loggedIn} />
+            <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} canWrite={loggedIn} keepSlot={loggedIn && active > 0} />
           ))}
         </ul>
       ) : (
