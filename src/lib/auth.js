@@ -1,0 +1,63 @@
+import { useEffect, useState } from "react";
+import { BACKEND_READY, getSupabase, hasStoredSession, setRememberMe } from "./supabase.js";
+
+export const DEV_MESSAGE = "개발 중입니다.";
+export const devAlert = () => alert(DEV_MESSAGE);
+
+// 로그인 상태. 기기에 세션이 없으면 서버에 묻지 않고 바로 "로그인 안 됨"으로 끝나요.
+// checking: 세션을 확인하는 중(이때는 개인 설정을 정하지 않고 기다려요)
+export function useAuth() {
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(() => BACKEND_READY && hasStoredSession());
+
+  useEffect(() => {
+    if (!checking) return undefined;
+    let unsubscribe = () => {};
+    let alive = true;
+    getSupabase().then(async (sb) => {
+      if (!alive) return;
+      if (!sb) {
+        setChecking(false);
+        return;
+      }
+      const { data } = await sb.auth.getSession();
+      if (!alive) return;
+      setUser(data.session?.user ?? null);
+      setChecking(false);
+      const { data: sub } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+      unsubscribe = () => sub.subscription.unsubscribe();
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+    // 처음 한 번만 확인해요
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { user, checking };
+}
+
+// 카카오 로그인. 로그인 유지 체크 상태를 먼저 저장한 뒤 카카오 페이지로 이동해요.
+export async function signInWithKakao(remember) {
+  setRememberMe(remember);
+  if (!BACKEND_READY) {
+    devAlert();
+    return;
+  }
+  const sb = await getSupabase();
+  if (!sb) {
+    devAlert();
+    return;
+  }
+  await sb.auth.signInWithOAuth({
+    provider: "kakao",
+    // 닉네임·이메일·프로필 사진은 받지 않아요. 카카오 앱의 동의 항목도 최소로 설정해요.
+    options: { redirectTo: location.href.split("?")[0] },
+  });
+}
+
+export async function signOut() {
+  const sb = await getSupabase();
+  await sb?.auth.signOut();
+}

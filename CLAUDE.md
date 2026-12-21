@@ -24,6 +24,12 @@ npm run build   # dist/
 - `src/data/games.json`의 출처는 KBO 공식 일정(2026-12-18 발표)이에요. 지금은 8월 29일까지 675경기만 있어요. 형식: `{"d","t","a"(원정),"h"(홈),"s"(구장)}`
 - 화면 변경 요청은 Figma 프레임 링크로 받을 수 있어요. 화면: https://www.figma.com/design/00GoISwR9nZ59XCaogCIBh
 
+## 서버 연결
+
+- Supabase 연결은 `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. 지금은 꺼져 있고, 클라이언트 생성 코드는 주석이에요.
+- DB 스키마·권한·함수는 `supabase/migrations/001_init.sql`. 테이블을 바꿀 때는 새 번호의 마이그레이션 파일을 추가해요.
+- 비로그인 사용자는 서버 요청 없이 개인 모드를 쓸 수 있어야 해요. 그룹 화면은 개인 설정 키(`teams`, `view`)를 건드리지 않아요.
+
 ## 설계
 
 그룹 기능(Supabase, 카카오 로그인, 등급, 직관 일정)의 테이블·권한·화면 흐름은 설계 문서를 따라요.

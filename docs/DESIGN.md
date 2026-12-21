@@ -1,6 +1,6 @@
 # 설계 문서
 
-> 상태: **그룹 기능은 설계만 끝났고 아직 구현 전**이에요. 지금 배포된 사이트는 1장의 "개인 모드"만 있어요.
+> 상태: 그룹 기능 **코드와 DB 스크립트(`supabase/migrations/001_init.sql`)는 준비됐고, 서버 연결 전**이에요(`src/lib/supabase.js`의 `BACKEND_READY = false`). 지금은 로그인·그룹 생성·그룹 연결 버튼이 "개발 중입니다" 알림을 띄우고, 그룹 주소로 들어오면 "준비 중" 안내가 나와요. 직관 일정 화면은 DB 연결 후 함께 설계해요.
 
 - 화면 디자인: [Figma · KBO 캘린더 2027](https://www.figma.com/design/00GoISwR9nZ59XCaogCIBh)
 - ERD: [FigJam · KBO 캘린더 2027 - DB ERD](https://www.figma.com/board/synqTQgt1rZM3cZvQINHA3)

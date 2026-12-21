@@ -4,13 +4,23 @@
 
 - 구단 여러 개를 함께 고를 수 있어요. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸으로 표시해요
 - 달력 보기와 목록 보기를 바꿀 수 있고, 휴대폰에서는 좌우로 밀어서 달을 넘길 수 있어요
-- 선택한 구단 일정을 `.ics` 파일로 내려받아 휴대폰이나 구글 캘린더에 넣을 수 있어요
+- 그룹 기능(카카오 로그인, 그룹 생성·연결, 가입 승인)은 코드만 준비돼 있고 서버 연결 전이에요. 지금은 "개발 중입니다" 알림이 떠요
 - 다크 모드를 지원하고, 마지막으로 고른 구단과 보기 방식을 기억해요
 
 ## 문서
 
 - [docs/DESIGN.md](docs/DESIGN.md): 그룹 기능 설계(테이블, 등급과 권한, 화면 흐름)와 localStorage 키 목록
 - [CLAUDE.md](CLAUDE.md): Claude Code가 이 저장소에서 작업할 때 지키는 규칙
+
+## 서버(Supabase) 연결하기
+
+지금은 `src/lib/supabase.js`의 `BACKEND_READY = false`로 꺼져 있어요. 켤 때:
+
+1. Supabase 프로젝트를 만들고 SQL Editor에서 `supabase/migrations/001_init.sql`을 실행해요
+2. `npm install @supabase/supabase-js`
+3. `.env.example`을 `.env.local`로 복사하고 주소와 anon key를 넣어요 (배포용 값은 GitHub Actions 설정에도 넣어야 해요)
+4. `src/lib/supabase.js`의 `loadClient()` 안 주석을 풀고 `BACKEND_READY`를 `true`로 바꿔요
+5. 카카오 로그인은 Supabase Authentication → Providers → Kakao에서 연결해요
 
 ## 실행
 
@@ -24,22 +34,32 @@ npm run build    # dist/ 폴더에 배포용 파일 생성
 
 ```
 src/
-  App.jsx                 화면 전체 상태 (선택한 구단, 월, 날짜, 보기 방식)
+  App.jsx                 주소에 따라 화면 고르기, 로그인 상태, 모달
+  pages/
+    HomePage.jsx          개인 모드 (/kbo-calendar/), "계정에 저장할까요?" 알림
+    GroupPage.jsx         그룹 화면 (/kbo-calendar/{코드}), 가입 신청
+    ManagePage.jsx        멤버 관리 (/kbo-calendar/{코드}/manage)
+    MessagePage.jsx       없는 그룹·준비 중 안내
   components/
-    TeamChips.jsx         구단 선택 버튼
-    MonthNav.jsx          이전/다음 달
-    Calendar.jsx          달력
-    DayDetail.jsx         선택한 날짜의 경기 목록
-    MonthList.jsx         목록 보기
-    GameRow.jsx           경기 한 줄
-    Notice.jsx            하단 안내 문구
+    Header.jsx            상단 바 (그룹 연결, 로그인 버튼)
+    CalendarView.jsx      구단 칩 + 달력/목록 (개인·그룹 공용)
+    GroupModal.jsx        그룹 생성 / 그룹 연결
+    LoginModal.jsx        카카오 로그인 + 로그인 유지
+    Modal.jsx             공용 모달
+    TeamChips.jsx, MonthNav.jsx, Calendar.jsx, DayDetail.jsx, MonthList.jsx, GameRow.jsx, Notice.jsx
   data/
     games.json            경기 일정
     teams.js              구단 이름, 색, 구장
   lib/
-    schedule.js           날짜·경기 계산
-    ics.js                캘린더 파일(.ics) 만들기
-    useStoredState.js     localStorage에 기억하는 useState
+    supabase.js           서버 연결 스위치(BACKEND_READY), 로그인 유지 저장소
+    api.js                DB 함수 호출 모음
+    auth.js               로그인 상태, 카카오 로그인
+    usePersonalSettings.js 개인 설정: 기기 저장 ↔ 계정 저장
+    useGroup.js           그룹 데이터 불러오기
+    router.jsx            주소 읽기, 이동
+    storage.js            kbo-calendar: 접두사 localStorage 도우미
+    settings.js, groupCode.js, schedule.js, useStoredState.js
+supabase/migrations/001_init.sql   테이블, 권한(RLS), DB 함수
 ```
 
 ## 데이터

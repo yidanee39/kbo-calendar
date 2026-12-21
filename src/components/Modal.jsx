@@ -1,0 +1,23 @@
+import { useEffect, useRef } from "react";
+
+// 가운데에 뜨는 창. 바깥을 누르거나 Esc를 누르면 닫혀요.
+export default function Modal({ title, onClose, children, actions }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose?.();
+    window.addEventListener("keydown", onKey);
+    ref.current?.querySelector("input, button")?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={ref}>
+        <h2 id="modal-title">{title}</h2>
+        <div className="modal-body">{children}</div>
+        {actions && <div className="modal-actions">{actions}</div>}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,71 @@
+import { useEffect, useState } from "react";
+import { normalizeCode, isValidCode } from "./groupCode.js";
+
+// GitHub Pages 주소 앞부분 ("/kbo-calendar/")
+export const BASE = import.meta.env.BASE_URL || "/";
+
+// /kbo-calendar/              → { name: "home" }
+// /kbo-calendar/{코드}        → { name: "group", code }
+// /kbo-calendar/{코드}/manage → { name: "manage", code }
+// 그 밖                       → { name: "notfound" }
+export function parseRoute(pathname) {
+  const rest = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname.replace(/^\//, "");
+  const parts = rest.split("/").filter(Boolean).map(decodeURIComponent);
+  if (parts.length === 0 || (parts.length === 1 && parts[0] === "index.html")) return { name: "home" };
+  const code = normalizeCode(parts[0]);
+  if (!isValidCode(code)) return { name: "notfound" };
+  if (parts.length === 1) return { name: "group", code };
+  if (parts.length === 2 && parts[1] === "manage") return { name: "manage", code };
+  return { name: "notfound" };
+}
+
+export const pathFor = (route) =>
+  route.name === "group" ? `${BASE}${route.code}` : route.name === "manage" ? `${BASE}${route.code}/manage` : BASE;
+
+const listeners = new Set();
+
+export function navigate(path, { replace = false } = {}) {
+  history[replace ? "replaceState" : "pushState"](null, "", path);
+  listeners.forEach((fn) => fn());
+  window.scrollTo(0, 0);
+}
+
+export function useRoute() {
+  const [route, setRoute] = useState(() => parseRoute(location.pathname));
+  useEffect(() => {
+    const update = () => setRoute(parseRoute(location.pathname));
+    listeners.add(update);
+    window.addEventListener("popstate", update);
+    return () => {
+      listeners.delete(update);
+      window.removeEventListener("popstate", update);
+    };
+  }, []);
+
+  // 소문자로 들어온 코드는 대문자 주소로 바꿔 둬요 (/kbo-calendar/k7m2qx → /kbo-calendar/K7M2QX)
+  useEffect(() => {
+    if (route.name === "group" || route.name === "manage") {
+      const canonical = pathFor(route);
+      if (location.pathname !== canonical) history.replaceState(null, "", canonical + location.search);
+    }
+  }, [route]);
+
+  return route;
+}
+
+// <a>처럼 보이지만 새로고침 없이 이동하는 링크
+export function Link({ to, children, ...rest }) {
+  return (
+    <a
+      href={to}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        navigate(to);
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+}

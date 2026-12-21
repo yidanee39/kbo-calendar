@@ -1,0 +1,123 @@
+import { useState } from "react";
+import Modal from "./Modal.jsx";
+import { BACKEND_READY } from "../lib/supabase.js";
+import { devAlert } from "../lib/auth.js";
+import { createGroup, errorMessage, getGroup } from "../lib/api.js";
+import { CODE_LENGTH, isValidCode, normalizeCode } from "../lib/groupCode.js";
+import { navigate, pathFor } from "../lib/router.jsx";
+
+// [그룹 생성 / 그룹 연결]
+// 연결은 로그인 없이 돼요(보기 전용으로 들어감). 생성은 로그인이 필요해요.
+export default function GroupModal({ user, settings, onNeedLogin, onClose }) {
+  const [mode, setMode] = useState(null); // null | "create" | "join"
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const startCreate = () => {
+    if (!BACKEND_READY) return devAlert();
+    if (!user) return onNeedLogin("그룹을 만들려면 로그인이 필요해요.");
+    setMode("create");
+  };
+
+  const startJoin = () => {
+    if (!BACKEND_READY) return devAlert();
+    setMode("join");
+  };
+
+  const submitJoin = async (e) => {
+    e.preventDefault();
+    const c = normalizeCode(code);
+    if (!isValidCode(c)) return setError(`그룹코드 ${CODE_LENGTH}자리를 확인해 주세요.`);
+    setBusy(true);
+    setError("");
+    try {
+      const group = await getGroup(c);
+      if (!group) return setError("없는 그룹이에요. 코드를 다시 확인해 주세요.");
+      onClose();
+      navigate(pathFor({ name: "group", code: c }));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitCreate = async (e) => {
+    e.preventDefault();
+    if (!nickname.trim()) return setError("그룹에서 쓸 별명을 입력해 주세요.");
+    setBusy(true);
+    setError("");
+    try {
+      // 지금 고른 구단·보기를 그룹 초기값으로
+      const newCode = await createGroup({ name: name.trim(), nickname: nickname.trim(), state: settings });
+      onClose();
+      navigate(pathFor({ name: "group", code: newCode }));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (mode === "join") {
+    return (
+      <Modal title="그룹 연결" onClose={onClose}>
+        <form onSubmit={submitJoin} className="form">
+          <label>
+            그룹코드
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              maxLength={8}
+              autoCapitalize="characters"
+              autoComplete="off"
+              placeholder="예: K7M2QX"
+              inputMode="text"
+            />
+          </label>
+          {error && <p className="form-error">{error}</p>}
+          <div className="modal-actions">
+            <button type="button" className="btn ghost" onClick={() => setMode(null)}>뒤로</button>
+            <button className="btn primary" disabled={busy}>들어가기</button>
+          </div>
+        </form>
+      </Modal>
+    );
+  }
+
+  if (mode === "create") {
+    return (
+      <Modal title="그룹 생성" onClose={onClose}>
+        <form onSubmit={submitCreate} className="form">
+          <label>
+            그룹 이름 <span className="opt">(선택)</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="예: 잠실 직관 모임" />
+          </label>
+          <label>
+            내 별명
+            <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={20} placeholder="그룹에서 보일 이름" />
+          </label>
+          <p className="modal-hint">지금 고른 구단과 보기 방식이 그룹의 처음 설정이 돼요.</p>
+          {error && <p className="form-error">{error}</p>}
+          <div className="modal-actions">
+            <button type="button" className="btn ghost" onClick={() => setMode(null)}>뒤로</button>
+            <button className="btn primary" disabled={busy}>만들기</button>
+          </div>
+        </form>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal title="그룹 연결" onClose={onClose}>
+      <p className="modal-text">친구들과 같은 달력을 보고, 직관 일정을 함께 정할 수 있어요.</p>
+      <div className="choice">
+        <button className="btn primary" onClick={startCreate}>그룹 생성</button>
+        <button className="btn" onClick={startJoin}>그룹 연결</button>
+      </div>
+    </Modal>
+  );
+}
