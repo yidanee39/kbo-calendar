@@ -8,7 +8,7 @@
 create table public.game_diaries (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  game_key    text not null check (game_key ~ '^\d{4}-\d{2}-\d{2}-[^-]+-[^-]+$'),
+  game_key    text not null check (game_key ~ '^\d{4}-\d{2}-\d{2}-[^-]+-[^-]+(-2)?$'),  -- -2: 더블헤더 2차전
   game_date   date not null,
   mood        text not null check (mood in ('joy', 'love', 'content', 'meh', 'sorry', 'sad', 'angry', 'shock')),
   watched     text check (watched in ('stadium', 'tv')),

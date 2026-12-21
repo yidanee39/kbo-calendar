@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TEAMS } from "../data/teams.js";
 import { CANCEL_REASONS, sanitizeChanges } from "../lib/changes.js";
-import { applyChanges, buildGames, formatDate } from "../lib/schedule.js";
+import { applyChanges, buildGames, formatDate, hasSameMatchup } from "../lib/schedule.js";
 import { forgetToken, loadToken, readChangesFile, saveToken, writeChangesFile } from "../lib/github.js";
 
 // 일정 관리 (/kbo-calendar/admin). 화면 어디에도 링크가 없고, 깃허브 토큰이 있어야 저장할 수 있어요.
@@ -10,9 +10,9 @@ const md = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 
 function describe(c) {
   if (c.status === "cancelled") return `${c.key} · ${c.reason}`;
-  if (c.status === "moved") return `${c.key} · ${md(c.d)} ${c.t}로 이동`;
+  if (c.status === "moved") return `${c.key} · ${md(c.d)} ${c.after ? "1차전 후" : c.t}로 이동${c.g === 2 ? " (DH2)" : ""}`;
   if (c.status === "time") return `${c.key} · ${c.t}로 시간 변경`;
-  return `${c.d} ${c.t} ${c.a} vs ${c.h} (${c.s}) · 추가 편성`;
+  return `${c.d} ${c.after ? "1차전 후" : c.t} ${c.a} vs ${c.h} (${c.s}) · 추가 편성${c.g === 2 ? " (DH2)" : ""}`;
 }
 
 export default function AdminPage() {
@@ -118,6 +118,10 @@ export default function AdminPage() {
           <button className="btn primary small" onClick={save} disabled={!dirty || busy}>저장</button>
         </div>
         {status && <p className="info-line pad-x">{status}</p>}
+        <p className="admin-help">
+          비로 취소 → 그 경기 [취소] · 재편성 날짜 발표 → 취소한 경기 [재편성] · 남은 경기 발표 → [경기 추가 편성].
+          같은 날 같은 대진이 있으면 자동으로 더블헤더 2차전이 돼요.
+        </p>
       </section>
 
       <DayEditor draft={draft} setDraft={setDraft} />
@@ -179,7 +183,12 @@ function DayEditor({ draft, setDraft }) {
                   {g.status === "added" && <em> · 추가 편성</em>}
                 </span>
                 {changed ? (
-                  <button className="btn small ghost" onClick={() => set(g.k, null)}>{g.status === "added" ? "삭제" : "원래대로"}</button>
+                  <span className="admin-actions">
+                    {g.status === "cancelled" && (
+                      <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "move" })}>재편성</button>
+                    )}
+                    <button className="btn small ghost" onClick={() => set(g.k, null)}>{g.status === "added" ? "삭제" : "원래대로"}</button>
+                  </span>
                 ) : (
                   <span className="admin-actions">
                     <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "cancel" })}>취소</button>
@@ -187,7 +196,15 @@ function DayEditor({ draft, setDraft }) {
                     <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "time" })}>시간</button>
                   </span>
                 )}
-                {isEditing && <EditForm game={g} mode={editing.mode} onDone={(c) => set(g.k, c)} onCancel={() => setEditing(null)} />}
+                {isEditing && (
+                  <EditForm
+                    game={g}
+                    mode={editing.mode}
+                    others={buildGames(draft.filter((c) => c.key !== g.k))}
+                    onDone={(c) => set(g.k, c)}
+                    onCancel={() => setEditing(null)}
+                  />
+                )}
               </li>
             );
           })}
@@ -197,15 +214,20 @@ function DayEditor({ draft, setDraft }) {
   );
 }
 
-function EditForm({ game, mode, onDone, onCancel }) {
+// others: 이 경기의 변경을 뺀 일정(같은 날 같은 대진이 있는지 보려고)
+function EditForm({ game, mode, others, onDone, onCancel }) {
   const [reason, setReason] = useState(CANCEL_REASONS[0]);
-  const [d, setD] = useState(game.d);
+  const [d, setD] = useState(game.status === "cancelled" ? "" : game.d);
   const [t, setT] = useState(game.t);
+  const [after, setAfter] = useState(false);
+  const dh2 = mode === "move" && d && hasSameMatchup(others, d, game.a, game.h, game.k);
   const submit = (e) => {
     e.preventDefault();
     if (mode === "cancel") onDone({ status: "cancelled", reason });
-    else if (mode === "move") onDone({ status: "moved", d, t });
-    else onDone({ status: "time", t });
+    else if (mode === "move") {
+      if (!d) return;
+      onDone({ status: "moved", d, t, ...(dh2 && { g: 2 }), ...(dh2 && after && { after: true }) });
+    } else onDone({ status: "time", t });
   };
   return (
     <form className="admin-edit" onSubmit={submit}>
@@ -216,6 +238,15 @@ function EditForm({ game, mode, onDone, onCancel }) {
       )}
       {mode === "move" && <input type="date" value={d} min="2027-03-01" max="2027-11-30" onChange={(e) => setD(e.target.value)} aria-label="새 날짜" />}
       {mode !== "cancel" && <input type="time" value={t} onChange={(e) => setT(e.target.value)} aria-label="시간" />}
+      {dh2 && (
+        <>
+          <p className="admin-note">이 날 같은 대진이 있어서 더블헤더 2차전으로 편성돼요.</p>
+          <label className="check">
+            <input type="checkbox" checked={after} onChange={(e) => setAfter(e.target.checked)} />
+            시간 대신 "1차전 후"로 표시
+          </label>
+        </>
+      )}
       <button type="button" className="btn small ghost" onClick={onCancel}>닫기</button>
       <button className="btn small primary">적용</button>
     </form>
@@ -225,11 +256,13 @@ function EditForm({ game, mode, onDone, onCancel }) {
 // 남은 경기 추가 편성
 function AddGame({ draft, setDraft }) {
   const [f, setF] = useState({ d: "2027-09-01", t: "18:30", a: TEAMS[0].id, h: TEAMS[1].id, s: HOME_PARK[TEAMS[1].id] });
+  const [after, setAfter] = useState(false);
   const [error, setError] = useState("");
+  const dh2 = hasSameMatchup(buildGames(draft), f.d, f.a, f.h);
   const set = (patch) => setF((cur) => ({ ...cur, ...patch, ...(patch.h ? { s: HOME_PARK[patch.h] } : {}) }));
   const add = (e) => {
     e.preventDefault();
-    const [c] = sanitizeChanges({ changes: [{ status: "added", ...f }] });
+    const [c] = sanitizeChanges({ changes: [{ status: "added", ...f, ...(dh2 && { g: 2 }), ...(dh2 && after && { after: true }) }] });
     if (!c) return setError("날짜·시간·구단을 확인해 주세요. 원정과 홈은 달라야 해요.");
     if (draft.some((x) => x.key === c.key)) return setError("이미 추가된 경기예요.");
     setDraft([...draft, c]);
@@ -248,6 +281,15 @@ function AddGame({ draft, setDraft }) {
           {TEAMS.map((t) => <option key={t.id} value={t.id}>{t.id} (홈)</option>)}
         </select>
         <input value={f.s} onChange={(e) => set({ s: e.target.value })} maxLength={10} aria-label="구장" placeholder="구장" />
+        {dh2 && (
+          <>
+            <p className="admin-note">이 날 같은 대진이 있어서 더블헤더 2차전으로 추가돼요.</p>
+            <label className="check">
+              <input type="checkbox" checked={after} onChange={(e) => setAfter(e.target.checked)} />
+              시간 대신 "1차전 후"로 표시
+            </label>
+          </>
+        )}
         {error && <p className="form-error">{error}</p>}
         <button className="btn primary small">추가</button>
       </form>

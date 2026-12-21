@@ -34,11 +34,12 @@ export default function GameRow({ game, teams }) {
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
   return (
     <li className={`game${game.status === "cancelled" || game.ghost ? " off" : ""}`}>
-      <span className="time">{game.t}</span>
+      <span className={`time${game.after ? " after" : ""}`}>{game.after ? "1차전 후" : game.t}</span>
       <span className="match">
         <TeamName id={game.a} dim={filtered && !teams.includes(game.a)} />
         <span className="vs">vs</span>
         <TeamName id={game.h} dim={filtered && !teams.includes(game.h)} />
+        {game.dh && <span className="dh">DH{game.dh}</span>}
         <StatusBadge game={game} />
       </span>
       <span className="park">

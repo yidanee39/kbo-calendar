@@ -34,6 +34,7 @@ export class GitHubError extends Error {
 
 async function gh(token, path, init = {}) {
   const res = await fetch(API + path, {
+    cache: "no-store", // 브라우저가 예전 응답(옛 파일 내용)을 다시 쓰지 않게
     ...init,
     headers: {
       Accept: "application/vnd.github+json",

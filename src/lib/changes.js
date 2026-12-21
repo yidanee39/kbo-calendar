@@ -19,12 +19,16 @@ const RAW_URL = `https://raw.githubusercontent.com/${DATA_REPO.owner}/${DATA_REP
 //   ]
 // }
 // key는 원래 편성의 "날짜-원정-홈". 연기돼도 key는 그대로라 일기·직관 일정이 끊기지 않아요.
+// 더블헤더: 같은 날 같은 팀끼리 두 경기면 2차전에 "g": 2를 붙여요.
+//   - 추가 편성 2차전은 key 끝에 "-2" (예: 2027-09-14-KIA-두산-2)
+//   - 이동해 온 경기는 key는 그대로, "g": 2로 2차전 표시
+//   - "after": true면 시간 대신 "1차전 후"로 보여 줘요(t는 정렬용)
 export const STATUS_LABEL = { cancelled: "취소", moved: "일정 변경", time: "시간 변경", added: "추가 편성" };
 export const CANCEL_REASONS = ["우천취소", "미세먼지 취소", "그라운드 사정 취소", "기타 취소"];
 
 const DATE_RE = /^2027-(0[3-9]|1[0-1])-(0[1-9]|[12]\d|3[01])$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-const KEY_RE = /^(2027-\d{2}-\d{2})-([^-]+)-([^-]+)$/;
+const KEY_RE = /^(2027-\d{2}-\d{2})-([^-]+)-([^-]+)(-2)?$/;
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // 파일 내용을 믿지 않고 하나씩 검사해요. 형식이 맞지 않는 항목은 버려요.
@@ -37,16 +41,18 @@ export function sanitizeChanges(raw) {
     if (c.status === "added") {
       const { d, t, a, h } = c;
       if (!DATE_RE.test(d) || !TIME_RE.test(t) || !(a in TEAM_BY_ID) || !(h in TEAM_BY_ID) || a === h) continue;
-      const key = `${d}-${a}-${h}`;
+      const g = c.g === 2 ? 2 : undefined;
+      const key = `${d}-${a}-${h}${g ? "-2" : ""}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ key, status: "added", d, t, a, h, s: text(c.s, 10) });
+      out.push({ key, status: "added", d, t, a, h, s: text(c.s, 10), ...(g && { g }), ...(c.after === true && g && { after: true }) });
       continue;
     }
     const m = KEY_RE.exec(c.key ?? "");
     if (!m || !(m[2] in TEAM_BY_ID) || !(m[3] in TEAM_BY_ID) || seen.has(c.key)) continue;
     if (c.status === "cancelled") out.push({ key: c.key, status: "cancelled", reason: text(c.reason, 20) || "취소" });
-    else if (c.status === "moved" && DATE_RE.test(c.d) && TIME_RE.test(c.t)) out.push({ key: c.key, status: "moved", d: c.d, t: c.t });
+    else if (c.status === "moved" && DATE_RE.test(c.d) && TIME_RE.test(c.t))
+      out.push({ key: c.key, status: "moved", d: c.d, t: c.t, ...(c.g === 2 && { g: 2 }), ...(c.after === true && c.g === 2 && { after: true }) });
     else if (c.status === "time" && TIME_RE.test(c.t)) out.push({ key: c.key, status: "time", t: c.t });
     else continue;
     seen.add(c.key);

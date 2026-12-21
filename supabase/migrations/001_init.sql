@@ -117,7 +117,7 @@ create table public.group_state (
 create table public.group_events (
   id          uuid primary key default gen_random_uuid(),
   group_code  varchar(8) not null references public.groups (code) on delete cascade,
-  game_key    text not null check (game_key ~ '^\d{4}-\d{2}-\d{2}-[^-]+-[^-]+$'),
+  game_key    text not null check (game_key ~ '^\d{4}-\d{2}-\d{2}-[^-]+-[^-]+(-2)?$'),  -- -2: 더블헤더 2차전
   meet_at     timestamptz,
   meet_place  text check (char_length(meet_place) <= 50),
   capacity    smallint not null check (capacity >= 1),

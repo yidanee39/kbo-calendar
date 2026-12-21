@@ -325,3 +325,9 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .record-hint { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
 .record-hint .link-btn { flex: 1; text-align: left; font-size: 12.5px; font-weight: 500; color: var(--muted); text-decoration: none; }
 .hint-close { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; }
+
+.dh { font-size: 11px; font-weight: 800; color: #fff; background: var(--muted); border-radius: 4px; padding: 1px 5px; }
+.game .time.after { font-size: 11px; line-height: 1.2; }
+.admin-help { margin: 0; padding: 0 16px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.admin-note { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--sat); }
+.admin-add .admin-note, .admin-add .check { grid-column: 1 / -1; }

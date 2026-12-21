@@ -7,7 +7,8 @@ import { useDiaryContext } from "../lib/diaries.jsx";
 // Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
 // 취소된 경기는 줄을 긋고, 다른 날로 옮겨 간 경기는 "→ 9/14"로 표시해요.
 const mmdd = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
-const tagNote = (game) => (game.ghost ? `→${mmdd(game.to)}` : game.status === "cancelled" ? game.reason : null);
+const tagNote = (game) =>
+  game.ghost ? `→${mmdd(game.to)}` : game.status === "cancelled" ? game.reason : game.dh === 2 ? "DH2" : null;
 const tagClass = (game, isHome) =>
   ["tg", !isHome && "away", game.status === "cancelled" && "cancel", game.ghost && "ghost"].filter(Boolean).join(" ");
 

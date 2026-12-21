@@ -65,12 +65,35 @@ export function buildGames(changes = []) {
     else if (c.status === "time") list.push({ ...g, status: "time", t: c.t, from: g.t });
     else if (c.status === "moved") {
       list.push({ ...g, ghost: true, status: "moved", to: c.d, toTime: c.t });
-      list.push({ ...g, status: "moved", d: c.d, t: c.t, from: g.d });
+      list.push({ ...g, status: "moved", d: c.d, t: c.t, from: g.d, g: c.g, after: c.after });
     }
   }
-  for (const c of changes) if (c.status === "added") list.push({ k: c.key, d: c.d, t: c.t, a: c.a, h: c.h, s: c.s, status: "added" });
+  for (const c of changes)
+    if (c.status === "added") list.push({ k: c.key, d: c.d, t: c.t, a: c.a, h: c.h, s: c.s, status: "added", g: c.g, after: c.after });
+  return markDoubleHeaders(list);
+}
+
+// 같은 날 같은 두 팀이 두 번 붙으면 더블헤더: 2차전 표시(g: 2)가 있는 쪽이 DH2, 나머지가 DH1.
+const pairKey = (g) => `${g.d}|${[g.a, g.h].sort().join("|")}`;
+export function markDoubleHeaders(list) {
+  const groups = new Map();
+  for (const g of list) {
+    if (g.ghost || g.status === "cancelled") continue;
+    const k = pairKey(g);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(g);
+  }
+  for (const games of groups.values()) {
+    if (games.length < 2) continue;
+    games.sort((x, y) => (x.g ?? 1) - (y.g ?? 1) || x.t.localeCompare(y.t));
+    games.forEach((g, i) => (g.dh = i + 1));
+  }
   return list;
 }
+
+// 그날 같은 두 팀의 열리는 경기가 이미 있는지 (관리 페이지에서 2차전 자동 지정용)
+export const hasSameMatchup = (list, d, a, h, exceptKey) =>
+  list.some((g) => !g.ghost && g.status !== "cancelled" && g.d === d && g.k !== exceptKey && pairKey(g) === pairKey({ d, a, h }));
 
 // 화면 전체에 일정 변경을 반영해요.
 export const applyChanges = (changes = []) => index(buildGames(changes));
