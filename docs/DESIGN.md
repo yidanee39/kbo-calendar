@@ -1,0 +1,203 @@
+# 설계 문서
+
+> 상태: **그룹 기능은 설계만 끝났고 아직 구현 전**이에요. 지금 배포된 사이트는 1장의 "개인 모드"만 있어요.
+
+- 화면 디자인: [Figma · KBO 캘린더 2027](https://www.figma.com/design/00GoISwR9nZ59XCaogCIBh)
+- ERD: [FigJam · KBO 캘린더 2027 - DB ERD](https://www.figma.com/board/synqTQgt1rZM3cZvQINHA3)
+
+## 1. 개요
+
+| 모드 | 주소 | 데이터 위치 |
+| --- | --- | --- |
+| 개인 모드 (구현됨) | `/kbo-calendar/` | 브라우저 localStorage |
+| 그룹 모드 (설계) | `/kbo-calendar/{그룹코드}` | Supabase DB, localStorage는 사본만 |
+
+localStorage는 브라우저마다 따로 있어서 다른 사람과 공유할 수 없어요. 그래서 그룹이 함께 쓰는 값은 서버 DB(Supabase, 무료 플랜)에 두고, 브라우저에는 사본만 저장해요. 다른 사람이 바꾼 값은 **새로고침할 때** 반영돼요(실시간 반영 없음).
+
+- 로그인: 카카오 로그인. 카카오 고유 ID만 쓰고 닉네임·이메일·프로필 사진은 받지 않아요.
+- 개인 모드의 "내 캘린더에 추가"(.ics) 버튼은 그룹 기능을 만들 때 **삭제**하고, 그 자리에 **그룹 연결** 버튼을 둬요.
+
+## 2. 등급과 권한
+
+### 등급
+
+| 등급 | 이름 | 설명 |
+| :-: | --- | --- |
+| 1 | 그룹장 | 모든 권한. 그룹당 한 명 |
+| 2 | 매니저 | 직관 일정 관리, 가입 승인, 3·4등급 내보내기 |
+| 3 | 정회원 | 직관 일정 참여 신청·취소 (본인만) |
+| 4 | 준회원 | 3등급과 같음. 가입 승인 시 기본 등급. 나중에 3등급과 차이를 둘 수 있게 따로 둠 |
+
+### 권한표
+
+| 할 수 있는 일 | 비로그인·미가입·신청 중 | 4 | 3 | 2 | 1 |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| 그룹 캘린더·직관 일정·참여자 조회 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 그룹 생성 | 로그인 시 ✅ | ✅ | ✅ | ✅ | ✅ |
+| 가입 신청 | 로그인 시 ✅ | – | – | – | – |
+| 본인 참여 신청·취소 | ❌ | ✅ | ✅ | ✅ | ✅ |
+| 직관 일정 추가·수정·삭제 | ❌ | ❌ | ❌ | ✅ | ✅ |
+| 다른 사람 참여 취소 | ❌ | ❌ | ❌ | ✅ | ✅ |
+| 가입 승인·거절, 자기보다 낮은 등급 내보내기 | ❌ | ❌ | ❌ | ✅ | ✅ |
+| 등급 변경, 공유 구단·보기 변경, 그룹 수정·삭제 | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+- 비로그인·미승인 사용자도 그룹 주소로 들어오면 **조회만** 할 수 있어요. 칩을 눌러 화면을 잠깐 바꿔 볼 수는 있지만 저장되지 않고 "보기 전용" 안내가 떠요.
+- 권한 검사는 등급 숫자를 직접 비교하지 않고 `level_permissions` 표를 보는 `has_permission(group_code, permission)` 함수로 해요. 등급별 권한을 바꿀 때는 표의 행만 고치면 돼요.
+
+| permission | 1 | 2 | 3 | 4 |
+| --- | :-: | :-: | :-: | :-: |
+| `group.manage` | ✅ | | | |
+| `member.change_level` | ✅ | | | |
+| `member.approve` | ✅ | ✅ | | |
+| `member.remove` | ✅ | ✅ | | |
+| `event.write` | ✅ | ✅ | | |
+| `participant.remove_any` | ✅ | ✅ | | |
+| `participant.self` | ✅ | ✅ | ✅ | ✅ |
+
+## 3. 테이블
+
+### 공통 컬럼 (모든 테이블)
+
+| 컬럼 | 타입 | 채우는 방식 |
+| --- | --- | --- |
+| created_dt | timestamptz, NOT NULL | 처음 저장할 때 현재 시각 |
+| created_id | uuid → profiles, null 가능 | 처음 저장할 때 로그인한 사용자 |
+| updated_dt | timestamptz, NOT NULL | 저장할 때마다 현재 시각 |
+| updated_id | uuid → profiles, null 가능 | 저장할 때마다 로그인한 사용자 |
+
+DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣는 기본 데이터는 `*_id`가 null이에요.
+아래 표에서는 공통 컬럼을 생략했어요.
+
+### profiles — 로그인 사용자
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| id | uuid, PK → auth.users | Supabase 사용자 ID (카카오 고유번호와 연결) |
+
+### member_levels — 등급표 (기본 데이터 1~4)
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| level | smallint, PK | 1~4 |
+| name | text | 그룹장, 매니저, 정회원, 준회원 |
+| description | text | |
+| sort_order | smallint | |
+
+### level_permissions — 등급별 권한
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| level | smallint, PK, FK → member_levels | |
+| permission | text, PK | 2장의 permission 값 |
+
+### groups — 그룹
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| code | char(8), PK | 그룹코드 |
+| name | text, null 가능 | 그룹 이름 |
+
+- 그룹장은 group_members에서 1등급인 사람이에요(`owner_id` 컬럼 없음).
+- 한 사람이 만들 수 있는 그룹은 최대 5개예요.
+
+### group_members — 가입 신청과 멤버
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| group_code | char(8), PK, FK → groups | |
+| user_id | uuid, PK, FK → profiles | |
+| nickname | text, 최대 20자 | 가입 신청 때 본인이 입력하는 그룹 안 별명 |
+| status | text | `pending` / `approved` / `rejected` |
+| level | smallint, FK → member_levels, null 가능 | 승인 전 null, 승인 시 4 |
+
+- 그룹당 1등급은 한 명뿐이에요(`level = 1`인 행에 대한 부분 유니크 인덱스).
+- 멤버를 내보내면 그 사람의 참여 신청(event_participants)도 함께 지워요.
+
+### group_state — 그룹이 공유하는 설정
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| group_code | char(8), PK, FK → groups | |
+| key | text, PK | `teams`, `view` |
+| value | jsonb | 예: `["KIA","LG","한화"]`, `"cal"` |
+
+두 사람이 같은 키를 바꾸면 나중에 저장한 값이 남아요.
+
+### group_events — 직관 일정
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| id | uuid, PK | |
+| group_code | char(8), FK → groups | |
+| game_key | text | `날짜-원정-홈`, 예: `2027-03-20-한화-LG` |
+| meet_at | timestamptz, null 가능 | 모이는 시간 |
+| meet_place | text, null 가능 | 모이는 장소 |
+| capacity | smallint, NOT NULL, 1 이상 | 정원. 일정 만들 때 필수 |
+| memo | text, null 가능 | |
+
+- **경기당 일정은 하나**: UNIQUE(group_code, game_key)
+
+### event_participants — 직관 참여 신청
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| event_id | uuid, PK, FK → group_events (ON DELETE CASCADE) | |
+| user_id | uuid, PK, FK → profiles | |
+
+- 참여 신청은 DB 함수로만 해요. 함수 안에서 행을 잠근 뒤 정원을 확인해서, 동시에 눌러도 정원을 넘지 않아요.
+
+### ERD
+
+```mermaid
+erDiagram
+    PROFILES ||--o{ GROUP_MEMBERS : joins
+    GROUPS ||--o{ GROUP_MEMBERS : has
+    MEMBER_LEVELS |o--o{ GROUP_MEMBERS : grades
+    MEMBER_LEVELS ||--|{ LEVEL_PERMISSIONS : grants
+    GROUPS ||--o{ GROUP_STATE : stores
+    GROUPS ||--o{ GROUP_EVENTS : schedules
+    GROUP_EVENTS ||--o{ EVENT_PARTICIPANTS : has
+    PROFILES ||--o{ EVENT_PARTICIPANTS : applies
+```
+
+모든 테이블의 `created_id`, `updated_id`는 profiles를 가리켜요(그림에서는 생략).
+
+## 4. 보안
+
+- 모든 테이블에 RLS를 켜고 2장의 권한표를 DB에서 강제해요. 화면에서 버튼을 숨기는 것만으로는 막지 않아요.
+- 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`.
+- 비로그인 조회는 `get_group(code)` 함수로만 받아요. 코드를 모르면 그룹 목록을 훑어볼 수 없어요.
+- 그룹코드: 8자리, 헷갈리는 글자(0, O, 1, I, L)를 뺀 대문자와 숫자 31자(`23456789ABCDEFGHJKMNPQRSTUVWXYZ`), 서버에서 생성해요. 겹치면 다시 만들고, 입력은 대소문자를 구분하지 않아요.
+
+## 5. 화면과 주소
+
+| 주소 | 화면 |
+| --- | --- |
+| `/kbo-calendar/` | 개인 모드 |
+| `/kbo-calendar/{코드}` | 그룹 캘린더. 상단에 내 상태(보기 전용 / 승인 대기 / 등급)와 [가입 신청] 버튼 |
+| `/kbo-calendar/{코드}/manage` | 1·2등급 전용. 가입 승인·거절, 멤버 목록, 등급 변경(1등급만) |
+
+- 헤더의 **그룹 연결** 버튼을 누르면 모달이 떠요: [그룹 생성 / 그룹 연결]. 로그인하지 않았으면 카카오 로그인 안내를 먼저 보여 줘요.
+  - 생성: `create_group()`으로 코드를 받고, 지금 고른 구단·보기를 그룹 초기값으로 저장한 뒤 `/kbo-calendar/{코드}`로 이동해요.
+  - 연결: 코드를 입력하면 그룹이 있는지 확인하고 이동해요.
+- GitHub Pages에는 `/kbo-calendar/{코드}` 파일이 없어서 404가 나요. 빌드할 때 `404.html`을 만들어 앱으로 넘겨요.
+
+## 6. localStorage
+
+`username.github.io` 아래의 모든 프로젝트가 localStorage를 함께 쓰기 때문에, 모든 키는 `kbo-calendar:`로 시작해요.
+
+| 키 | 값 예시 | 상태 | 설명 |
+| --- | --- | --- | --- |
+| `kbo-calendar:teams` | `["KIA","LG","한화"]` | 구현됨 | 개인 모드 선택 구단 (빈 배열이면 전체) |
+| `kbo-calendar:view` | `"cal"` / `"list"` | 구현됨 | 개인 모드 달력 또는 목록 보기 |
+| `kbo-calendar:auth` | (Supabase 세션) | 설계 | 로그인 세션. supabase-js `storageKey`로 지정 |
+| `kbo-calendar:groups` | `[{"code":"K7M2QX9P","name":"…","visitedAt":"…"}]` | 설계 | 최근 들어간 그룹 |
+| `kbo-calendar:group:{코드}:state` | `{"teams":[…],"view":"cal"}` | 설계 | 그룹 데이터 사본 (첫 화면을 빨리 그리는 용도) |
+
+예전 키 `kbo27-team`, `kbo27-view`는 처음 열 때 새 키로 옮기고 지워요.
+
+## 7. Supabase 무료 플랜에서 주의할 점
+
+- DB 500MB, 월 데이터 전송 5GB, 월간 사용자 5만 명. API 요청 수에는 제한이 없어요.
+- 1주일 동안 아무도 쓰지 않으면 프로젝트가 일시정지돼요. 대시보드에서 다시 켜면 돼요.
+- 경기 일정(games.json)은 Supabase가 아니라 GitHub Pages에서 받아요.

@@ -7,14 +7,10 @@
 - 선택한 구단 일정을 `.ics` 파일로 내려받아 휴대폰이나 구글 캘린더에 넣을 수 있어요
 - 다크 모드를 지원하고, 마지막으로 고른 구단과 보기 방식을 기억해요
 
-## 저장 키 (localStorage)
+## 문서
 
-`username.github.io` 아래의 모든 프로젝트는 localStorage를 함께 쓰기 때문에, 이 앱이 저장하는 키는 모두 `kbo-calendar:`로 시작해요.
-
-| 키 | 값 예시 | 설명 |
-| --- | --- | --- |
-| `kbo-calendar:teams` | `["KIA","LG","한화"]` | 선택한 구단 (빈 배열이면 전체) |
-| `kbo-calendar:view` | `"cal"` / `"list"` | 달력 또는 목록 보기 |
+- [docs/DESIGN.md](docs/DESIGN.md): 그룹 기능 설계(테이블, 등급과 권한, 화면 흐름)와 localStorage 키 목록
+- [CLAUDE.md](CLAUDE.md): Claude Code가 이 저장소에서 작업할 때 지키는 규칙
 
 ## 실행
 
