@@ -14,7 +14,8 @@
 
 localStorage는 브라우저마다 따로 있어서 다른 사람과 공유할 수 없어요. 그래서 그룹이 함께 쓰는 값은 서버 DB(Supabase, 무료 플랜)에 두고, 브라우저에는 사본만 저장해요. 다른 사람이 바꾼 값은 **새로고침할 때** 반영돼요(실시간 반영 없음).
 
-- 로그인: 카카오 로그인. 카카오 고유 ID만 쓰고 닉네임·이메일·프로필 사진은 받지 않아요.
+- 로그인: 카카오 로그인. 카카오 고유 ID만 쓰고 닉네임·이메일·프로필 사진은 받지 않아요. 로그인 화면에 **로그인 유지** 체크박스가 있어요(5장).
+- 로그인하지 않아도 개인 모드는 지금처럼 기기 저장만으로 쓸 수 있어요. 로그인하면 개인 설정을 계정(DB)에 저장할 수 있어요(5장).
 - 개인 모드의 "내 캘린더에 추가"(.ics) 버튼은 그룹 기능을 만들 때 **삭제**하고, 그 자리에 **그룹 연결** 버튼을 둬요.
 
 ## 2. 등급과 권한
@@ -94,17 +95,28 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
-| code | char(8), PK | 그룹코드 |
+| code | varchar(8), PK | 그룹코드 (지금은 6자리, 4장) |
 | name | text, null 가능 | 그룹 이름 |
 
 - 그룹장은 group_members에서 1등급인 사람이에요(`owner_id` 컬럼 없음).
 - 한 사람이 만들 수 있는 그룹은 최대 5개예요.
 
+### user_settings — 로그인 사용자의 개인 설정
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| user_id | uuid, PK, FK → profiles | |
+| key | text, PK | `teams`, `view` |
+| value | jsonb | |
+
+- 본인 것만 조회·저장할 수 있어요(RLS: `user_id = auth.uid()`).
+- 개인 모드(`/kbo-calendar/`)에서만 써요. 그룹 화면에서는 쓰지 않아요.
+
 ### group_members — 가입 신청과 멤버
 
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
-| group_code | char(8), PK, FK → groups | |
+| group_code | varchar(8), PK, FK → groups | |
 | user_id | uuid, PK, FK → profiles | |
 | nickname | text, 최대 20자 | 가입 신청 때 본인이 입력하는 그룹 안 별명 |
 | status | text | `pending` / `approved` / `rejected` |
@@ -117,7 +129,7 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
-| group_code | char(8), PK, FK → groups | |
+| group_code | varchar(8), PK, FK → groups | |
 | key | text, PK | `teams`, `view` |
 | value | jsonb | 예: `["KIA","LG","한화"]`, `"cal"` |
 
@@ -128,7 +140,7 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
 | id | uuid, PK | |
-| group_code | char(8), FK → groups | |
+| group_code | varchar(8), FK → groups | |
 | game_key | text | `날짜-원정-홈`, 예: `2027-03-20-한화-LG` |
 | meet_at | timestamptz, null 가능 | 모이는 시간 |
 | meet_place | text, null 가능 | 모이는 장소 |
@@ -150,6 +162,7 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 
 ```mermaid
 erDiagram
+    PROFILES ||--o{ USER_SETTINGS : saves
     PROFILES ||--o{ GROUP_MEMBERS : joins
     GROUPS ||--o{ GROUP_MEMBERS : has
     MEMBER_LEVELS |o--o{ GROUP_MEMBERS : grades
@@ -167,7 +180,9 @@ erDiagram
 - 모든 테이블에 RLS를 켜고 2장의 권한표를 DB에서 강제해요. 화면에서 버튼을 숨기는 것만으로는 막지 않아요.
 - 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`.
 - 비로그인 조회는 `get_group(code)` 함수로만 받아요. 코드를 모르면 그룹 목록을 훑어볼 수 없어요.
-- 그룹코드: 8자리, 헷갈리는 글자(0, O, 1, I, L)를 뺀 대문자와 숫자 31자(`23456789ABCDEFGHJKMNPQRSTUVWXYZ`), 서버에서 생성해요. 겹치면 다시 만들고, 입력은 대소문자를 구분하지 않아요.
+- 그룹코드: **6자리**, 헷갈리는 글자(0, O, 1, I, L)를 뺀 대문자와 숫자 31종(`23456789ABCDEFGHJKMNPQRSTUVWXYZ`)으로 서버에서 만들어요(약 8.9억 가지). 겹치면 다시 만들고, 입력은 대소문자를 구분하지 않아요.
+  - 자릿수는 `create_group` 안의 상수 하나예요. 컬럼은 `varchar(8)`이고 6~8자리를 모두 받아들이므로, 나중에 8자리로 바꿔도 기존 6자리 코드는 그대로 쓸 수 있어요.
+  - 코드를 맞혀도 조회만 가능하고 가입은 승인이 필요해요. 그룹에는 개인정보가 없어요.
 
 ## 5. 화면과 주소
 
@@ -177,9 +192,41 @@ erDiagram
 | `/kbo-calendar/{코드}` | 그룹 캘린더. 상단에 내 상태(보기 전용 / 승인 대기 / 등급)와 [가입 신청] 버튼 |
 | `/kbo-calendar/{코드}/manage` | 1·2등급 전용. 가입 승인·거절, 멤버 목록, 등급 변경(1등급만) |
 
-- 헤더의 **그룹 연결** 버튼을 누르면 모달이 떠요: [그룹 생성 / 그룹 연결]. 로그인하지 않았으면 카카오 로그인 안내를 먼저 보여 줘요.
-  - 생성: `create_group()`으로 코드를 받고, 지금 고른 구단·보기를 그룹 초기값으로 저장한 뒤 `/kbo-calendar/{코드}`로 이동해요.
-  - 연결: 코드를 입력하면 그룹이 있는지 확인하고 이동해요.
+- 헤더의 **그룹 연결** 버튼을 누르면 모달이 떠요: [그룹 생성 / 그룹 연결].
+  - 연결: **로그인 없이** 코드를 입력하면 그룹이 있는지 확인하고 이동해요. 비회원·미가입자는 보기 전용으로 보여요.
+  - 생성: 로그인이 필요해요(안 됐으면 로그인 안내). `create_group()`으로 코드를 받고, 지금 고른 구단·보기를 그룹 초기값으로 저장한 뒤 `/kbo-calendar/{코드}`로 이동해요.
+  - 그룹 화면의 [가입 신청]도 누를 때 로그인이 필요해요.
+- 없는 코드나 잘못된 주소로 들어오면 "없는 그룹" 안내와 [내 달력으로] 버튼을 보여 줘요.
+- 그룹 화면에서는 개인 설정 키(`kbo-calendar:teams`, `view`)를 읽지도 쓰지도 않아요. 보기 전용 상태에서 바꾼 칩은 메모리에만 있다가 새로고침하면 사라져요.
+
+### 로그인
+
+- 로그인 안내에는 [카카오로 로그인] 버튼과 **로그인 유지** 체크박스가 있어요.
+  - 체크하면 세션을 localStorage에 저장해서 브라우저를 껐다 켜도 로그인이 유지돼요.
+  - 체크하지 않으면 세션을 sessionStorage에 저장해서 브라우저(탭)를 닫으면 로그아웃돼요.
+  - 체크 상태는 `kbo-calendar:remember-me`에 저장해요. 카카오 로그인은 다른 페이지로 갔다가 돌아오는 방식이라, 이동하기 전에 미리 저장해 둬요. 다음 로그인 때 체크 상태를 그대로 보여 줘요.
+  - supabase-js에 저장소를 고르는 사용자 정의 storage를 넘겨서 구현해요. 이 체크박스는 카카오 쪽 로그인 상태에는 영향을 주지 않아요.
+
+### 개인 모드 첫 접속 흐름 (`/kbo-calendar/`)
+
+```
+1. 로그인 여부 확인 (기기에 저장된 세션이 있는지만 봄. 없으면 서버 요청도, 로그인 코드 로딩도 없음)
+├─ 로그인 안 됨 → localStorage 값으로 표시
+└─ 로그인 됨 → 2. DB(user_settings) 조회
+   ├─ DB에 값 있음 → DB 값으로 표시, 이후 변경도 DB에 저장
+   └─ DB에 값 없음 → 3. localStorage 확인
+      ├─ 없음(또는 기본값 "전체·달력"과 같음) → 기본값 표시, 알럿 없음
+      └─ 있음 → localStorage 값으로 표시하고 알럿
+         "이 기기에 저장된 설정을 내 계정에 저장할까요?"
+         ├─ 예 → DB에 저장, 이후 변경도 DB에 저장
+         └─ 아니요 → 기기에만 계속 저장
+                    + 구단 칩 아래 안내 줄 "이 설정은 이 기기에만 저장돼요 · 내 계정에 저장" (누르면 "예"와 같음)
+```
+
+- 알럿은 계정·기기마다 한 번만 띄워요. 아니요를 누르면 `kbo-calendar:sync-dismissed:{사용자ID}`에 기록하고, 안내 줄만 남겨요.
+- 카카오 로그인 후 돌아온 순간에도 이 흐름을 실행해요.
+- Supabase가 일시정지되거나 응답이 없으면 localStorage 값으로 표시하고 계속 쓸 수 있어요.
+- **로그아웃하면 기기에 있던 설정으로 돌아가요.** DB 값을 쓰는 동안 바꾼 값은 DB에만 저장하고 localStorage에는 쓰지 않아요(기기 설정과 계정 설정을 섞지 않음).
 - GitHub Pages에는 `/kbo-calendar/{코드}` 파일이 없어서 404가 나요. 빌드할 때 `404.html`을 만들어 앱으로 넘겨요.
 
 ## 6. localStorage
@@ -188,10 +235,12 @@ erDiagram
 
 | 키 | 값 예시 | 상태 | 설명 |
 | --- | --- | --- | --- |
-| `kbo-calendar:teams` | `["KIA","LG","한화"]` | 구현됨 | 개인 모드 선택 구단 (빈 배열이면 전체) |
+| `kbo-calendar:teams` | `["KIA","LG","한화"]` | 구현됨 | 개인 모드 선택 구단 (빈 배열이면 전체). 비로그인, 또는 계정에 저장하지 않은 경우에 씀 |
 | `kbo-calendar:view` | `"cal"` / `"list"` | 구현됨 | 개인 모드 달력 또는 목록 보기 |
-| `kbo-calendar:auth` | (Supabase 세션) | 설계 | 로그인 세션. supabase-js `storageKey`로 지정 |
-| `kbo-calendar:groups` | `[{"code":"K7M2QX9P","name":"…","visitedAt":"…"}]` | 설계 | 최근 들어간 그룹 |
+| `kbo-calendar:auth` | (Supabase 세션) | 설계 | 로그인 세션. 로그인 유지를 체크하면 localStorage, 아니면 sessionStorage에 같은 키로 저장 |
+| `kbo-calendar:remember-me` | `true` / `false` | 설계 | 로그인 유지 체크 상태 |
+| `kbo-calendar:sync-dismissed:{사용자ID}` | `true` | 설계 | "계정에 저장할까요?" 알럿에서 아니요를 누른 기록 |
+| `kbo-calendar:groups` | `[{"code":"K7M2QX","name":"…","visitedAt":"…"}]` | 설계 | 최근 들어간 그룹 |
 | `kbo-calendar:group:{코드}:state` | `{"teams":[…],"view":"cal"}` | 설계 | 그룹 데이터 사본 (첫 화면을 빨리 그리는 용도) |
 
 예전 키 `kbo27-team`, `kbo27-view`는 처음 열 때 새 키로 옮기고 지워요.
