@@ -179,11 +179,14 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 /* ── 모달 ───────────────────────────────── */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50; background: rgba(10, 14, 24, .5);
-  display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+  display: flex; align-items: flex-end; justify-content: center;
+  /* --hidden-*: 키보드 등에 가려진 높이 (src/lib/modalViewport.js) */
+  padding: calc(16px + var(--hidden-top, 0px)) 16px calc(16px + var(--hidden-bottom, 0px));
 }
 @media (min-width: 520px) { .modal-backdrop { align-items: center; } }
 .modal {
   width: 100%; max-width: 400px; background: var(--card); border-radius: 18px;
+  max-height: 100%; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
   padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
 .modal h2 { margin: 0; font-size: 18px; }
@@ -192,7 +195,12 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .modal-close { width: 34px; height: 34px; margin: -6px -8px -6px 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 24px; line-height: 1; }
 .modal-close:hover { background: var(--bg); color: var(--ink); }
 .req { color: var(--sun); margin-left: 2px; }
-.modal-body { display: grid; gap: 12px; }
+.modal-head, .modal-actions { flex: none; }
+.modal-body {
+  display: grid; gap: 12px; align-content: start; flex: 0 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  margin: 0 -6px; padding: 2px 6px;
+}
 .modal-text { margin: 0; font-size: 14px; line-height: 1.6; }
 .modal-hint { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 .privacy-note { margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 12.5px; color: var(--muted); line-height: 1.55; }
@@ -200,7 +208,8 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .privacy-note p { margin: 0; }
 .privacy-note p + p { margin-top: 4px; }
 .privacy-note b { color: var(--ink); font-weight: 700; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.modal-actions .form-error { flex-basis: 100%; }
 .modal-actions .danger { margin-right: auto; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
@@ -261,7 +270,6 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 96px;
 }
 .label-row { display: flex; justify-content: space-between; }
-.diary-form { max-height: min(70vh, 640px); overflow-y: auto; padding-right: 2px; }
 
 .diary-page .card + .card { margin-top: 12px; }
 .diary-summary { display: flex; align-items: center; gap: 18px; padding: 14px 16px; flex-wrap: wrap; }

@@ -77,8 +77,27 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
   };
 
   return (
-    <Modal title={`${formatDate(date).text} 경기기록`} onClose={onClose}>
-      <form className="form diary-form" onSubmit={save}>
+    <Modal
+      title={`${formatDate(date).text} 경기기록`}
+      onClose={onClose}
+      actions={
+        <>
+          {error && <p className="form-error">{error}</p>}
+          {existing && (
+            <button type="button" className="btn ghost danger" onClick={remove} disabled={busy}>
+              삭제
+            </button>
+          )}
+          <button type="button" className="btn ghost" onClick={onClose}>
+            취소
+          </button>
+          <button className="btn primary" form="diary-form" disabled={busy}>
+            저장
+          </button>
+        </>
+      }
+    >
+      <form id="diary-form" className="form" onSubmit={save}>
         {games.length > 1 && (
           <fieldset className="pick">
             <legend>어떤 경기?<span className="req">*</span></legend>
@@ -169,21 +188,6 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
             placeholder="오늘 경기 어땠나요?"
           />
         </label>
-
-        {error && <p className="form-error">{error}</p>}
-        <div className="modal-actions">
-          {existing && (
-            <button type="button" className="btn ghost danger" onClick={remove} disabled={busy}>
-              삭제
-            </button>
-          )}
-          <button type="button" className="btn ghost" onClick={onClose}>
-            취소
-          </button>
-          <button className="btn primary" disabled={busy}>
-            저장
-          </button>
-        </div>
       </form>
     </Modal>
   );
