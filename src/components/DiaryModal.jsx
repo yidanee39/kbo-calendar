@@ -30,7 +30,19 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
 
   const save = async (e) => {
     e.preventDefault();
-    if (!form.mood) return setError("오늘의 기분을 골라 주세요.");
+    // 모든 항목이 필수예요. 빠진 항목을 한 번에 알려 줘요(좌석은 직관일 때만).
+    const missing = [
+      !form.game_key && "어떤 경기",
+      !form.mood && "오늘의 기분",
+      !form.watched && "어디서 봤나요 (직관/집관)",
+      form.watched === "stadium" && !form.seat.trim() && "좌석",
+      !form.mvp.trim() && "오늘의 MVP",
+      !form.content.trim() && "기록 내용",
+    ].filter(Boolean);
+    if (missing.length) {
+      alert(`아래 항목을 입력해 주세요.\n\n${missing.map((m) => `· ${m}`).join("\n")}`);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -39,9 +51,9 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
         game_date: date,
         mood: form.mood,
         watched: form.watched,
-        seat: form.watched === "stadium" ? form.seat.trim() || null : null,
-        mvp: form.mvp.trim() || null,
-        content: form.content.trim() || null,
+        seat: form.watched === "stadium" ? form.seat.trim() : null,
+        mvp: form.mvp.trim(),
+        content: form.content.trim(),
       });
       onClose();
     } catch (err) {
@@ -69,7 +81,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
       <form className="form diary-form" onSubmit={save}>
         {games.length > 1 && (
           <fieldset className="pick">
-            <legend>어떤 경기?</legend>
+            <legend>어떤 경기?<span className="req">*</span></legend>
             <div className="pick-row">
               {[...mainGames, ...(showOthers ? otherGames : [])].map((g) => {
                 const key = gameKeyOf(g);
@@ -95,7 +107,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
         )}
 
         <fieldset className="pick">
-          <legend>오늘의 기분</legend>
+          <legend>오늘의 기분<span className="req">*</span></legend>
           <div className="moods">
             {MOODS.map((m) => (
               <button
@@ -114,7 +126,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
         </fieldset>
 
         <fieldset className="pick">
-          <legend>어디서 봤나요?</legend>
+          <legend>어디서 봤나요?<span className="req">*</span></legend>
           <div className="pick-row">
             {[
               ["stadium", "🏟️ 직관"],
@@ -125,7 +137,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
                 key={value}
                 className="pick-btn"
                 aria-pressed={form.watched === value}
-                onClick={() => set({ watched: form.watched === value ? null : value })}
+                onClick={() => set({ watched: value })}
               >
                 {label}
               </button>
@@ -135,19 +147,19 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
 
         {form.watched === "stadium" && (
           <label>
-            좌석
+            <span>좌석<span className="req">*</span></span>
             <input value={form.seat} onChange={(e) => set({ seat: e.target.value })} maxLength={50} placeholder="예: 1루 응원석 210블록" />
           </label>
         )}
 
         <label>
-          오늘의 MVP
+          <span>오늘의 MVP<span className="req">*</span></span>
           <input value={form.mvp} onChange={(e) => set({ mvp: e.target.value })} maxLength={20} placeholder="선수 이름" />
         </label>
 
         <label>
           <span className="label-row">
-            기록 <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
+            <span>기록<span className="req">*</span></span> <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
           </span>
           <textarea
             value={form.content}
