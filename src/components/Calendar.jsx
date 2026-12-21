@@ -5,25 +5,36 @@ import { useDiaryContext } from "../lib/diaries.jsx";
 
 // One selected team: "@상대" + start time.
 // Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
+// 취소된 경기는 줄을 긋고, 다른 날로 옮겨 간 경기는 "→ 9/14"로 표시해요.
+const mmdd = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
+const tagNote = (game) => (game.ghost ? `→${mmdd(game.to)}` : game.status === "cancelled" ? game.reason : null);
+const tagClass = (game, isHome) =>
+  ["tg", !isHome && "away", game.status === "cancelled" && "cancel", game.ghost && "ghost"].filter(Boolean).join(" ");
+
 function TeamTag({ game, teams }) {
   const team = focusTeam(game, teams);
   const isHome = game.h === team;
   const opponent = isHome ? game.a : game.h;
+  const note = tagNote(game);
   if (teams.length === 1) {
     return (
-      <div className={`tg${isHome ? "" : " away"}`}>
+      <div className={tagClass(game, isHome)}>
         {isHome ? "" : "@"}
         {opponent}
-        <small>{game.t}</small>
+        <small>{note ?? game.t}</small>
       </div>
     );
   }
   return (
-    <div className={`tg${isHome ? "" : " away"}`} style={{ "--team": TEAM_BY_ID[team].color }}>
+    <div className={tagClass(game, isHome)} style={{ "--team": TEAM_BY_ID[team].color }}>
       {team}
       <small>
-        {isHome ? "vs " : "@"}
-        {opponent}
+        {note ?? (
+          <>
+            {isHome ? "vs " : "@"}
+            {opponent}
+          </>
+        )}
       </small>
     </div>
   );
@@ -32,6 +43,8 @@ function TeamTag({ game, teams }) {
 function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const key = dateKey(month, day);
   const list = gamesOn(key, teams);
+  const active = list.filter((g) => !g.ghost && g.status !== "cancelled");
+  const cancelled = list.filter((g) => g.status === "cancelled").length;
   const diary = useDiaryContext().byDate[key];
   const cls = ["cell", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
     .filter(Boolean)
@@ -41,22 +54,25 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
     <button
       className={cls}
       aria-selected={selected === key}
-      aria-label={`${month}월 ${day}일 ${list.length ? `${list.length}경기` : "경기 없음"}`}
+      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}`}
       onClick={() => onSelect(key)}
     >
       <span className="num">{day}</span>
       {diary && <span className="cell-mood" aria-label="일기 있음">{moodEmoji(diary.mood)}</span>}
       {list.length > 0 &&
         (teams ? (
-          list.map((g) => <TeamTag key={g.a + g.h} game={g} teams={teams} />)
+          list.map((g) => <TeamTag key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />)
         ) : (
           <>
             <div className="dots">
-              {list.map((g) => (
-                <i key={g.h} style={{ background: TEAM_BY_ID[g.h].color }} />
+              {active.map((g) => (
+                <i key={g.k} style={{ background: TEAM_BY_ID[g.h].color }} />
               ))}
             </div>
-            <div className="cnt">{list.length}경기</div>
+            <div className="cnt">
+              {active.length ? `${active.length}경기` : ""}
+              {cancelled ? <span className="cnt-cancel">{active.length ? " · " : ""}취소{cancelled}</span> : null}
+            </div>
           </>
         ))}
     </button>

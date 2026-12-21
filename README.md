@@ -22,6 +22,11 @@
 4. `src/lib/supabase.js`의 `loadClient()` 안 주석을 풀고 `BACKEND_READY`를 `true`로 바꿔요
 5. 카카오 로그인은 Supabase Authentication → Providers → Kakao에서 연결해요
 
+## 일정 변경 (우천취소·일정 이동·추가 편성)
+
+일정 변경은 별도 공개 저장소 `yidanee39/kbo-calendar-data`의 `changes.json`에 있고, 사이트가 열릴 때 받아서 반영해요.
+`https://yidanee39.github.io/kbo-calendar/admin`에서 깃허브 토큰으로 고칠 수 있어요. 자세한 내용은 `docs/DESIGN.md` 10장.
+
 ## 실행
 
 ```bash

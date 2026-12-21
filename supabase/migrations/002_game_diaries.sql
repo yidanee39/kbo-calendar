@@ -20,9 +20,8 @@ create table public.game_diaries (
   updated_dt  timestamptz not null default now(),
   updated_id  uuid references public.profiles (id) on delete set null,
   -- 하루에 일기 하나
-  unique (user_id, game_date),
-  -- game_key의 날짜와 game_date가 같아야 해요
-  check (left(game_key, 10) = to_char(game_date, 'YYYY-MM-DD'))
+  -- game_key는 원래 편성 날짜를 담고 있어서, 연기된 경기는 game_date(실제 경기한 날)와 다를 수 있어요.
+  unique (user_id, game_date)
 );
 
 create trigger game_diaries_audit

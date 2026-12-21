@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
 import { MOODS } from "../data/moods.js";
-import { GAMES_BY_DATE, formatDate, gameKeyOf } from "../lib/schedule.js";
+import { activeGamesOn, formatDate, gameKeyOf } from "../lib/schedule.js";
 import { errorMessage } from "../lib/api.js";
 
 const MAX_CONTENT = 1000;
@@ -9,7 +9,7 @@ const MAX_CONTENT = 1000;
 // 경기 일기 쓰기·고치기. 하루에 하나라서 date 기준으로 열려요.
 // existing: 그날 써 둔 일기(없으면 null), gameKey: 처음 고를 경기
 export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, onClose }) {
-  const games = GAMES_BY_DATE.get(date) ?? [];
+  const games = activeGamesOn(date, null);
   const [form, setForm] = useState(() => ({
     game_key: existing?.game_key ?? gameKey ?? (games[0] && gameKeyOf(games[0])),
     mood: existing?.mood ?? null,

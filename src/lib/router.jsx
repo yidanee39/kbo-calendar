@@ -6,6 +6,7 @@ export const BASE = import.meta.env.BASE_URL || "/";
 
 // /kbo-calendar/              → { name: "home" }
 // /kbo-calendar/diary         → { name: "diary" } (내 일기)
+// /kbo-calendar/admin         → { name: "admin" } (일정 관리, 링크 없음)
 // /kbo-calendar/{코드}        → { name: "group", code }
 // /kbo-calendar/{코드}/manage → { name: "manage", code }
 // 그 밖                       → { name: "notfound" }
@@ -14,6 +15,7 @@ export function parseRoute(pathname) {
   const parts = rest.split("/").filter(Boolean).map(decodeURIComponent);
   if (parts.length === 0 || (parts.length === 1 && parts[0] === "index.html")) return { name: "home" };
   if (parts.length === 1 && parts[0] === "diary") return { name: "diary" };
+  if (parts.length === 1 && parts[0] === "admin") return { name: "admin" };
   const code = normalizeCode(parts[0]);
   if (!isValidCode(code)) return { name: "notfound" };
   if (parts.length === 1) return { name: "group", code };

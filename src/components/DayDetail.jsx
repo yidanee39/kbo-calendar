@@ -11,16 +11,17 @@ export default function DayDetail({ dateKey, teams }) {
   }
 
   const list = gamesOn(dateKey, teams);
+  const active = list.filter((g) => !g.ghost && g.status !== "cancelled").length;
   return (
     <section className="card detail" aria-live="polite">
       <div className="day-title">
         {formatDate(dateKey).text}
-        <span>{list.length ? `${list.length}경기` : ""}</span>
+        <span>{active ? `${active}경기` : ""}</span>
       </div>
       {list.length ? (
         <ul className="games">
           {list.map((g) => (
-            <GameRow key={g.a + g.h} game={g} teams={teams} />
+            <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />
           ))}
         </ul>
       ) : (

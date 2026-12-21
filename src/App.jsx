@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { migrateLegacyKeys } from "./lib/useStoredState.js";
 import { devAlert, useAuth } from "./lib/auth.js";
 import { BACKEND_READY } from "./lib/supabase.js";
 import { DiaryContext, useDiaries } from "./lib/diaries.jsx";
-import { gameKeyOf } from "./lib/schedule.js";
+import { applyChanges, gameKeyOf } from "./lib/schedule.js";
+import { cachedChanges, fetchChanges } from "./lib/changes.js";
 import { usePersonalSettings } from "./lib/usePersonalSettings.js";
 import { useRoute } from "./lib/router.jsx";
 import Header from "./components/Header.jsx";
@@ -12,12 +13,15 @@ import GroupModal from "./components/GroupModal.jsx";
 import LoginModal from "./components/LoginModal.jsx";
 import DiaryModal from "./components/DiaryModal.jsx";
 import DiaryPage from "./pages/DiaryPage.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import GroupPage from "./pages/GroupPage.jsx";
 import ManagePage from "./pages/ManagePage.jsx";
 import MessagePage from "./pages/MessagePage.jsx";
 
 migrateLegacyKeys();
+// 지난번에 받아 둔 일정 변경을 먼저 반영하고, 화면이 뜬 뒤 최신 파일을 받아요.
+applyChanges(cachedChanges());
 
 export default function App() {
   const route = useRoute();
@@ -27,6 +31,15 @@ export default function App() {
   const [login, setLogin] = useState(null); // 로그인 창에 보여 줄 안내 문구, null이면 닫힘
   const [title, setTitle] = useState(null);
   const diaries = useDiaries(auth.user);
+  const [, setScheduleVersion] = useState(0);
+
+  useEffect(() => {
+    fetchChanges().then((list) => {
+      if (!list) return;
+      applyChanges(list);
+      setScheduleVersion((v) => v + 1); // 바뀐 일정으로 다시 그리기
+    });
+  }, []);
   const [diaryTarget, setDiaryTarget] = useState(null); // { date, gameKey }
 
   const needLogin = useCallback((reason) => {
@@ -56,6 +69,7 @@ export default function App() {
       {route.name === "home" && <HomePage personal={personal} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} />}
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
+      {route.name === "admin" && <AdminPage />}
       {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
       {route.name === "notfound" && <MessagePage title="페이지를 찾을 수 없어요">주소를 다시 확인해 주세요.</MessagePage>}
       <Footer />

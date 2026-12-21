@@ -25,7 +25,7 @@ export default function MonthList({ month, teams }) {
             <h3 className={weekday === 0 ? "sun" : weekday === 6 ? "sat" : ""}>{text}</h3>
             <ul className="games">
               {list.map((g) => (
-                <GameRow key={g.a + g.h} game={g} teams={teams} />
+                <GameRow key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />
               ))}
             </ul>
           </div>
