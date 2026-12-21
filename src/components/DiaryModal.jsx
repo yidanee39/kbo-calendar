@@ -1,29 +1,21 @@
 import { useState } from "react";
-import { involves } from "../lib/schedule.js";
 import Modal from "./Modal.jsx";
 import { MOODS } from "../data/moods.js";
-import { activeGamesOn, formatDate, gameKeyOf } from "../lib/schedule.js";
+import { formatDate, gameKeyOf } from "../lib/schedule.js";
 import { errorMessage } from "../lib/api.js";
 
 const MAX_CONTENT = 1000;
 
-// 경기 일기 쓰기·고치기. 하루에 하나라서 date 기준으로 열려요.
-// existing: 그날 써 둔 일기(없으면 null), gameKey: 처음 고를 경기
-// teams: 먼저 보여 줄 구단(null이면 전체). 고른 구단 경기가 앞에, 나머지는 "그 밖의 경기"로 접어 둬요.
-export default function DiaryModal({ date, gameKey, teams, existing, onSave, onDelete, onClose }) {
-  const games = activeGamesOn(date, null);
-  const mainGames = teams ? games.filter((g) => involves(g, teams)) : games;
-  const otherGames = teams ? games.filter((g) => !involves(g, teams)) : [];
-  const first = mainGames[0] ?? games[0];
+// 경기기록 쓰기·고치기. 경기당 하나예요.
+// existing: 이 경기에 써 둔 기록(없으면 null)
+export default function DiaryModal({ game, existing, onSave, onDelete, onClose }) {
   const [form, setForm] = useState(() => ({
-    game_key: existing?.game_key ?? gameKey ?? (first && gameKeyOf(first)),
     mood: existing?.mood ?? null,
     watched: existing?.watched ?? null,
     seat: existing?.seat ?? "",
     mvp: existing?.mvp ?? "",
     content: existing?.content ?? "",
   }));
-  const [showOthers, setShowOthers] = useState(() => otherGames.some((g) => gameKeyOf(g) === (existing?.game_key ?? gameKey)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -32,7 +24,6 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
     e.preventDefault();
     // 모든 항목이 필수예요. 빠진 항목을 한 번에 알려 줘요(좌석은 직관일 때만).
     const missing = [
-      !form.game_key && "어떤 경기",
       !form.mood && "오늘의 기분",
       !form.watched && "어디서 봤나요 (직관/집관)",
       form.watched === "stadium" && !form.seat.trim() && "좌석",
@@ -47,8 +38,8 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
     setError("");
     try {
       await onSave({
-        game_key: form.game_key,
-        game_date: date,
+        game_key: gameKeyOf(game),
+        game_date: game.d,
         mood: form.mood,
         watched: form.watched,
         seat: form.watched === "stadium" ? form.seat.trim() : null,
@@ -67,7 +58,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
     if (!confirm("이 경기기록을 지울까요? 되돌릴 수 없어요.")) return;
     setBusy(true);
     try {
-      await onDelete(date);
+      await onDelete(gameKeyOf(game));
       onClose();
     } catch (err) {
       setError(errorMessage(err));
@@ -78,7 +69,7 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
 
   return (
     <Modal
-      title={`${formatDate(date).text} 경기기록`}
+      title={`${formatDate(game.d).text} ${game.a} vs ${game.h}${game.dh ? ` DH${game.dh}` : ""}`}
       onClose={onClose}
       actions={
         <>
@@ -98,33 +89,6 @@ export default function DiaryModal({ date, gameKey, teams, existing, onSave, onD
       }
     >
       <form id="diary-form" className="form" onSubmit={save}>
-        {games.length > 1 && (
-          <fieldset className="pick">
-            <legend>어떤 경기?<span className="req">*</span></legend>
-            <div className="pick-row">
-              {[...mainGames, ...(showOthers ? otherGames : [])].map((g) => {
-                const key = gameKeyOf(g);
-                return (
-                  <button
-                    type="button"
-                    key={key}
-                    className="pick-btn"
-                    aria-pressed={form.game_key === key}
-                    onClick={() => set({ game_key: key })}
-                  >
-                    {g.a} vs {g.h}
-                  </button>
-                );
-              })}
-              {otherGames.length > 0 && !showOthers && (
-                <button type="button" className="pick-btn more" onClick={() => setShowOthers(true)}>
-                  그 밖의 경기 {otherGames.length} ▾
-                </button>
-              )}
-            </div>
-          </fieldset>
-        )}
-
         <fieldset className="pick">
           <legend>오늘의 기분<span className="req">*</span></legend>
           <div className="moods">

@@ -64,7 +64,7 @@ export async function saveUserSettings(userId, settings) {
 }
 
 // ── 경기 일기 (game_diaries) ───────────────────────────────────
-// 내 일기 전부. 하루에 하나라 많아야 수백 개예요.
+// 내 일기 전부. 경기당 하나라 많아야 수백 개예요.
 export async function fetchDiaries(userId) {
   const sb = await client();
   const { data, error } = await sb
@@ -75,18 +75,18 @@ export async function fetchDiaries(userId) {
   return data ?? [];
 }
 
-// 그날 일기가 있으면 고치고, 없으면 새로 써요 (하루 하나: user_id + game_date)
+// 그 경기 일기가 있으면 고치고, 없으면 새로 써요 (경기당 하나: user_id + game_key)
 export async function saveDiary(userId, diary) {
   const sb = await client();
   const row = { user_id: userId, ...diary };
-  const { error } = await sb.from("game_diaries").upsert(row, { onConflict: "user_id,game_date" });
+  const { error } = await sb.from("game_diaries").upsert(row, { onConflict: "user_id,game_key" });
   if (error) throw error;
   return row;
 }
 
-export async function deleteDiary(userId, gameDate) {
+export async function deleteDiary(userId, gameKey) {
   const sb = await client();
-  const { error } = await sb.from("game_diaries").delete().eq("user_id", userId).eq("game_date", gameDate);
+  const { error } = await sb.from("game_diaries").delete().eq("user_id", userId).eq("game_key", gameKey);
   if (error) throw error;
 }
 

@@ -12,7 +12,8 @@ const tagNote = (game) =>
 const tagClass = (game, isHome) =>
   ["tg", !isHome && "away", game.status === "cancelled" && "cancel", game.ghost && "ghost"].filter(Boolean).join(" ");
 
-function TeamTag({ game, teams }) {
+// 이모지는 여러 구단을 볼 때 구단 이름 옆에, 한 구단이나 전체를 볼 때 날짜 옆에 나와요.
+function TeamTag({ game, teams, mood }) {
   const team = focusTeam(game, teams);
   const isHome = game.h === team;
   const opponent = isHome ? game.a : game.h;
@@ -31,6 +32,7 @@ function TeamTag({ game, teams }) {
   return (
     <div className={tagClass(game, isHome)} style={{ "--team": TEAM_BY_ID[team].color }}>
       <span className="tg-name">{team}</span>
+      {mood && <span className="tg-mood">{moodEmoji(mood)}</span>}
       <small>
         {note ?? (
           <>
@@ -48,7 +50,10 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const list = gamesOn(key, teams);
   const active = list.filter((g) => !g.ghost && g.status !== "cancelled");
   const cancelled = list.filter((g) => g.status === "cancelled").length;
-  const diary = useDiaryContext().byDate[key];
+  const { byGame } = useDiaryContext();
+  const moodOf = (g) => (g.ghost ? null : byGame[g.k]?.mood);
+  const moods = list.map(moodOf).filter(Boolean);
+  const moodOnDate = moods.length > 0 && !(teams?.length > 1);
   const cls = ["cell", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
     .filter(Boolean)
     .join(" ");
@@ -57,14 +62,21 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
     <button
       className={cls}
       aria-selected={selected === key}
-      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}`}
+      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}${moods.length ? ` 기록 ${moods.length}` : ""}`}
       onClick={() => onSelect(key)}
     >
-      <span className="num">{day}</span>
-      {diary && <span className="cell-mood" aria-label="경기기록 있음">{moodEmoji(diary.mood)}</span>}
+      <span className="cell-top">
+        <span className="num">{day}</span>
+        {moodOnDate && (
+          <span className="cell-mood">
+            {moodEmoji(moods[0])}
+            {moods.length > 1 && <b>+{moods.length - 1}</b>}
+          </span>
+        )}
+      </span>
       {list.length > 0 &&
         (teams ? (
-          list.map((g) => <TeamTag key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />)
+          list.map((g) => <TeamTag key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} mood={moodOf(g)} />)
         ) : (
           <>
             <div className="dots">

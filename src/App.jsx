@@ -40,7 +40,7 @@ export default function App() {
       setScheduleVersion((v) => v + 1); // 바뀐 일정으로 다시 그리기
     });
   }, []);
-  const [diaryTarget, setDiaryTarget] = useState(null); // { date, gameKey }
+  const [diaryGame, setDiaryGame] = useState(null); // 기록 창을 연 경기
 
   const needLogin = useCallback((reason) => {
     setGroupOpen(false);
@@ -49,26 +49,16 @@ export default function App() {
 
   const pageProps = { user: auth.user, onNeedLogin: needLogin, onTitle: setTitle };
 
-  // 경기 줄의 [일기]. 서버 연결 전에는 "개발 중", 비로그인이면 로그인 안내
-  const diaryContext = useMemo(
-    () => ({
+  // 경기기록은 경기당 하나. 경기 줄의 [✏️]나 이모지, 모아 보기 항목을 누르면 열려요.
+  const diaryContext = useMemo(() => {
+    const askLogin = () => (BACKEND_READY ? needLogin("경기기록을 남기려면 로그인이 필요해요.") : devAlert());
+    return {
       loggedIn: !!auth.user,
-      byDate: diaries.byDate,
-      // 날짜 카드의 [기록]: 하루에 하나라 날짜로 열어요. teams는 경기 고르기에서 먼저 보여 줄 구단
-      openForDay: (date, teams) => {
-        if (!BACKEND_READY) return devAlert();
-        if (!auth.user) return needLogin("경기기록을 남기려면 로그인이 필요해요.");
-        setDiaryTarget({ date, teams });
-      },
-      // 기록 모아 보기에서 항목을 누를 때
-      openForGame: (game) => {
-        if (!BACKEND_READY) return devAlert();
-        if (!auth.user) return needLogin("경기기록을 남기려면 로그인이 필요해요.");
-        setDiaryTarget({ date: game.d, gameKey: gameKeyOf(game), teams: null });
-      },
-    }),
-    [diaries.byDate, auth.user, needLogin]
-  );
+      byGame: diaries.byGame,
+      askLogin,
+      openForGame: (game) => (BACKEND_READY && auth.user ? setDiaryGame(game) : askLogin()),
+    };
+  }, [diaries.byGame, auth.user, needLogin]);
 
   return (
     <DiaryContext.Provider value={diaryContext}>
@@ -91,16 +81,14 @@ export default function App() {
         />
       )}
       {login !== null && <LoginModal reason={login} onClose={() => setLogin(null)} />}
-      {diaryTarget && (
+      {diaryGame && (
         <DiaryModal
-          key={diaryTarget.date}
-          date={diaryTarget.date}
-          gameKey={diaryTarget.gameKey}
-          teams={diaryTarget.teams}
-          existing={diaries.byDate[diaryTarget.date] ?? null}
+          key={gameKeyOf(diaryGame)}
+          game={diaryGame}
+          existing={diaries.byGame[gameKeyOf(diaryGame)] ?? null}
           onSave={diaries.save}
           onDelete={diaries.remove}
-          onClose={() => setDiaryTarget(null)}
+          onClose={() => setDiaryGame(null)}
         />
       )}
     </DiaryContext.Provider>

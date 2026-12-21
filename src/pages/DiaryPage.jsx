@@ -6,7 +6,7 @@ import { useDiaryContext } from "../lib/diaries.jsx";
 
 // 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요.
 export default function DiaryPage({ user, loaded, onNeedLogin }) {
-  const { byDate, openForGame } = useDiaryContext();
+  const { byGame, openForGame } = useDiaryContext();
 
   if (!BACKEND_READY) return <MessagePage title="경기기록은 준비 중이에요">서버 연결이 끝나면 경기마다 기록을 남길 수 있어요.</MessagePage>;
   if (!user) {
@@ -17,7 +17,11 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
     );
   }
 
-  const list = Object.values(byDate).sort((a, b) => b.game_date.localeCompare(a.game_date));
+  const list = Object.values(byGame)
+    .map((d) => ({ ...d, game: GAME_BY_KEY.get(d.game_key) }))
+    // 기록한 뒤에 일정이 옮겨졌으면 지금 날짜로 보여 줘요.
+    .map((d) => ({ ...d, date: d.game?.d ?? d.game_date }))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.game_key.localeCompare(b.game_key));
   const stadium = list.filter((d) => d.watched === "stadium").length;
   const counts = MOODS.map((m) => ({ ...m, n: list.filter((d) => d.mood === m.code).length })).filter((m) => m.n);
 
@@ -41,18 +45,18 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
         {!loaded ? (
           <p className="none">불러오는 중…</p>
         ) : list.length === 0 ? (
-          <p className="none">날짜를 누르고 경기 카드의 [✏️ 기록]으로 첫 경기기록을 남겨 보세요.</p>
+          <p className="none">달력에서 날짜를 누르고 경기 옆 ✏️로 첫 경기기록을 남겨 보세요.</p>
         ) : (
           <ul className="diary-list">
             {list.map((d) => {
-              const game = GAME_BY_KEY.get(d.game_key);
+              const { game } = d;
               return (
-                <li key={d.game_date}>
+                <li key={d.game_key}>
                   <button className="diary-item" onClick={() => game && openForGame(game)}>
                     <span className="emoji">{moodEmoji(d.mood)}</span>
                     <span className="diary-main">
                       <span className="diary-head">
-                        {formatDate(d.game_date).text} · {game ? `${game.a} vs ${game.h}` : d.game_key}
+                        {formatDate(d.date).text} · {game ? `${game.a} vs ${game.h}${game.dh ? ` DH${game.dh}` : ""}` : d.game_key}
                         {d.watched === "stadium" && <em> 직관</em>}
                       </span>
                       {d.content && <span className="diary-snippet">{d.content}</span>}

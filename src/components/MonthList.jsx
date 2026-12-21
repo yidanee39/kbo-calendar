@@ -1,10 +1,7 @@
 import { DATE_KEYS, formatDate, gamesOn, monthOf } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
-import { moodEmoji } from "../data/moods.js";
-import { useDiaryContext } from "../lib/diaries.jsx";
 
 export default function MonthList({ month, teams }) {
-  const { byDate } = useDiaryContext();
   const days = DATE_KEYS.filter((k) => monthOf(k) === month)
     .map((k) => ({ key: k, list: gamesOn(k, teams) }))
     .filter((d) => d.list.length);
@@ -27,7 +24,6 @@ export default function MonthList({ month, teams }) {
           <div className="list-day" key={key}>
             <h3 className={weekday === 0 ? "sun" : weekday === 6 ? "sat" : ""}>
               {text}
-              {byDate[key] && <span className="list-mood"> {moodEmoji(byDate[key].mood)}</span>}
             </h3>
             <ul className="games">
               {list.map((g) => (

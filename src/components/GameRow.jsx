@@ -24,11 +24,12 @@ function StatusBadge({ game }) {
   return null;
 }
 
-export default function GameRow({ game, teams }) {
-  const { byDate } = useDiaryContext();
-  const record = byDate[game.d];
-  // 그날 경기기록이 이 경기에 대한 것일 때만 이모지
-  const mine = record && !game.ghost && record.game_key === game.k ? record : null;
+// canWrite: 아직 안 쓴 경기에 [✏️] 버튼을 보여 줄지(날짜 카드에서 로그인했을 때).
+// 써 둔 경기는 어디서든 이모지가 보이고, 누르면 고칠 수 있어요.
+export default function GameRow({ game, teams, canWrite = false }) {
+  const { byGame, openForGame } = useDiaryContext();
+  const mine = game.ghost ? null : byGame[game.k];
+  const writable = canWrite && !game.ghost && game.status !== "cancelled";
   const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
@@ -51,7 +52,15 @@ export default function GameRow({ game, teams }) {
         )}
         {game.s}
       </span>
-      <span className="row-mood" aria-label={mine ? "이 경기 기록" : undefined}>{mine ? moodEmoji(mine.mood) : ""}</span>
+      {(mine || writable) && (
+        <button
+          className={`row-record${mine ? " has" : ""}`}
+          onClick={() => openForGame(game)}
+          aria-label={`${game.a} vs ${game.h} ${mine ? "기록 보기" : "기록하기"}`}
+        >
+          {mine ? moodEmoji(mine.mood) : "✏️"}
+        </button>
+      )}
     </li>
   );
 }

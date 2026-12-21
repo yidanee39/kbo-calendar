@@ -13,7 +13,7 @@ export default function Header({ user, subtitle, onGroup, onLogin }) {
           <Link to={BASE} className="home-link">
             야구달력
           </Link>
-          <small>{subtitle ?? `${YEAR} KBO · 3월 20일 개막`}</small>
+          <small>{subtitle ?? `${YEAR} KBO · 3/20 개막`}</small>
         </h1>
         <div className="head-actions">
           {/* 기록 모아 보기 화면에서는 같은 자리에 [캘린더] 버튼으로 돌아가요 */}
