@@ -16,6 +16,7 @@ export function migrateLegacyKeys() {
     }
     localStorage.removeItem("kbo27-team");
     localStorage.removeItem("kbo27-view");
+    localStorage.removeItem("kbo-calendar:record-hint-dismissed"); // 이제 안 쓰는 키
   } catch {
     /* storage blocked */
   }

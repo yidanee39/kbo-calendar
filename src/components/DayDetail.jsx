@@ -1,17 +1,9 @@
 import { formatDate, gamesOn } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
 import { useDiaryContext } from "../lib/diaries.jsx";
-import { readLocal, writeLocal } from "../lib/storage.js";
-import { useState } from "react";
 
 export default function DayDetail({ dateKey, teams }) {
   const { loggedIn, askLogin } = useDiaryContext();
-  // 로그인 전: 버튼 대신 카드 맨 아래에 안내 한 줄. [×]로 닫으면 다시 안 보여요.
-  const [hintClosed, setHintClosed] = useState(() => readLocal("record-hint-dismissed") === true);
-  const closeHint = () => {
-    writeLocal("record-hint-dismissed", true);
-    setHintClosed(true);
-  };
   if (!dateKey) {
     return (
       <section className="card detail">
@@ -43,12 +35,11 @@ export default function DayDetail({ dateKey, teams }) {
             : "구단을 선택하면 경기가 보여요."}
         </p>
       )}
-      {!loggedIn && active > 0 && !hintClosed && (
+      {!loggedIn && active > 0 && (
         <p className="record-hint">
           <button className="link-btn" onClick={askLogin}>
             ✏️ 로그인하면 경기마다 기록을 남길 수 있어요 →
           </button>
-          <button className="hint-close" onClick={closeHint} aria-label="안내 닫기">×</button>
         </p>
       )}
     </section>
