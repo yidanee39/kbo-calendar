@@ -7,7 +7,7 @@ import { STORAGE_PREFIX, readLocal, writeLocal } from "./storage.js";
 // 카카오 로그인 설정이 끝나면 BACKEND_READY를 true로 바꾸면 돼요.
 // 꺼져 있는 동안 getSupabase()는 null을 돌려주고, 그룹 생성·로그인 버튼은 "개발 중" 알럿을 띄워요.
 // ─────────────────────────────────────────────────────────────
-export const BACKEND_READY = false;
+export const BACKEND_READY = true;
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;

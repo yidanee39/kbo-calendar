@@ -190,6 +190,11 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .modal-body { display: grid; gap: 12px; }
 .modal-text { margin: 0; font-size: 14px; line-height: 1.6; }
 .modal-hint { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.privacy-note { margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.privacy-note strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+.privacy-note p { margin: 0; }
+.privacy-note p + p { margin-top: 4px; }
+.privacy-note b { color: var(--ink); font-weight: 700; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .modal-actions .danger { margin-right: auto; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

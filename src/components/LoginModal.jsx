@@ -17,7 +17,13 @@ export default function LoginModal({ reason, onClose }) {
         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
         로그인 유지
       </label>
-      <p className="modal-hint">카카오 고유 ID만 확인하고, 닉네임·이메일·프로필 사진은 받지 않아요.</p>
+      <div className="privacy-note">
+        <strong>🔒 개인정보는 저장하지 않아요</strong>
+        <p>
+          카카오에서는 <b>회원을 구분하는 번호</b>만 받아요. 이름(닉네임)·이메일·프로필 사진·전화번호는 저장하지 않아요.
+        </p>
+        <p>카카오 화면에 닉네임·프로필 사진 동의가 나오면 선택 항목이에요. 체크를 빼고 진행해도 돼요.</p>
+      </div>
     </Modal>
   );
 }
