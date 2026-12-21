@@ -3,11 +3,8 @@ import { STORAGE_PREFIX, readLocal, writeLocal } from "./storage.js";
 // ─────────────────────────────────────────────────────────────
 // 서버(Supabase) 연결 스위치
 //
-// 지금은 꺼져 있어요(false). 연결하는 날 할 일:
-//   1. npm install @supabase/supabase-js
-//   2. .env.local에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 넣기 (.env.example 참고)
-//   3. 아래 loadClient() 안의 주석 풀기
-//   4. BACKEND_READY를 true로
+// 지금은 꺼져 있어요(false). 연결 준비(패키지, .env의 주소·키, 클라이언트 코드)는 끝났고,
+// 카카오 로그인 설정이 끝나면 BACKEND_READY를 true로 바꾸면 돼요.
 // 꺼져 있는 동안 getSupabase()는 null을 돌려주고, 그룹 생성·로그인 버튼은 "개발 중" 알럿을 띄워요.
 // ─────────────────────────────────────────────────────────────
 export const BACKEND_READY = false;
@@ -91,19 +88,15 @@ async function loadClient() {
     return null;
   }
 
-  // ▼ 연결하는 날 주석을 풀어요 (npm install @supabase/supabase-js 먼저)
-  // const { createClient } = await import("@supabase/supabase-js");
-  // return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  //   auth: {
-  //     storageKey: AUTH_STORAGE_KEY,
-  //     storage: authStorage,
-  //     persistSession: true,
-  //     autoRefreshToken: true,
-  //     detectSessionInUrl: true,
-  //     flowType: "pkce",
-  //   },
-  // });
-  // ▲
-
-  return null;
+  const { createClient } = await import("@supabase/supabase-js");
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      storageKey: AUTH_STORAGE_KEY,
+      storage: authStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: "pkce",
+    },
+  });
 }
