@@ -44,6 +44,8 @@ a.head-btn { text-decoration: none; }
   h1 small { overflow: hidden; text-overflow: ellipsis; }
   .head-row h1 { overflow: hidden; }
   .home-link { display: block; overflow: hidden; text-overflow: ellipsis; }
+  /* 버튼이 3개(로그인 상태)면 제목은 "2027 KBO"만 */
+  header.many .title-rest { display: none; }
   .head-actions { gap: 4px; }
   .head-btn { padding: 6px 9px; font-size: 12px; }
 }
@@ -52,7 +54,7 @@ a.head-btn { text-decoration: none; }
   border-radius: 999px; padding: 7px 12px; font-size: 13px; white-space: nowrap;
 }
 
-main { max-width: 920px; margin: 0 auto; padding: 12px 12px 40px; }
+main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 
 .team-bar { display: flex; align-items: center; gap: 8px; padding: 2px 2px 10px; }
 .bar-btn {
@@ -264,3 +266,11 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 40px; }
 .diary-head { font-size: 14px; font-weight: 700; }
 .diary-head em { font-style: normal; font-size: 12px; color: var(--sun); margin-left: 4px; }
 .diary-snippet { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 하단 (고정 아님) ───────────────────────── */
+.site-footer {
+  max-width: 920px; margin: 0 auto; padding: 8px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--muted);
+}
+.site-footer .link-btn { color: var(--muted); font-weight: 600; }

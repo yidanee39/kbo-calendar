@@ -6,10 +6,12 @@ import { BASE, Link, pathFor } from "../lib/router.jsx";
 // 상단 바. subtitle이 있으면 그룹 이름 등을 보여 줘요.
 export default function Header({ user, subtitle, onGroup, onLogin }) {
   return (
-    <header>
+    <header className={user ? "many" : undefined}>
       <div className="head-row">
         <h1>
-          <Link to={BASE} className="home-link">{YEAR} KBO 경기 일정</Link>
+          <Link to={BASE} className="home-link">
+            {YEAR} KBO<span className="title-rest"> 경기 일정</span>
+          </Link>
           <small>{subtitle ?? "정규시즌 · 3월 20일 개막"}</small>
         </h1>
         <div className="head-actions">

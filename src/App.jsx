@@ -7,6 +7,7 @@ import { gameKeyOf } from "./lib/schedule.js";
 import { usePersonalSettings } from "./lib/usePersonalSettings.js";
 import { useRoute } from "./lib/router.jsx";
 import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
 import GroupModal from "./components/GroupModal.jsx";
 import LoginModal from "./components/LoginModal.jsx";
 import DiaryModal from "./components/DiaryModal.jsx";
@@ -57,6 +58,7 @@ export default function App() {
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
       {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
       {route.name === "notfound" && <MessagePage title="페이지를 찾을 수 없어요">주소를 다시 확인해 주세요.</MessagePage>}
+      <Footer />
 
       {groupOpen && (
         <GroupModal
