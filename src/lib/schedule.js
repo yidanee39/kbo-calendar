@@ -23,6 +23,10 @@ export function formatDate(key) {
 
 export const ALL_GAMES = games;
 
+// 경기 식별자: 날짜-원정-홈 (예: 2027-03-20-한화-LG)
+export const gameKeyOf = (g) => `${g.d}-${g.a}-${g.h}`;
+export const GAME_BY_KEY = new Map(games.map((g) => [gameKeyOf(g), g]));
+
 // date key -> games sorted by start time
 export const GAMES_BY_DATE = (() => {
   const map = new Map();

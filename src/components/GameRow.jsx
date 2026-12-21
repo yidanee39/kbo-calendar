@@ -1,5 +1,7 @@
 import { TEAM_BY_ID } from "../data/teams.js";
 import { focusTeam } from "../lib/schedule.js";
+import { moodEmoji } from "../data/moods.js";
+import { useDiaryContext } from "../lib/diaries.jsx";
 
 function TeamName({ id, dim }) {
   return (
@@ -11,6 +13,8 @@ function TeamName({ id, dim }) {
 }
 
 export default function GameRow({ game, teams }) {
+  const { byDate, openForGame } = useDiaryContext();
+  const diary = byDate[game.d];
   const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
@@ -31,6 +35,13 @@ export default function GameRow({ game, teams }) {
         )}
         {game.s}
       </span>
+      <button
+        className={`diary-btn${diary ? " has" : ""}`}
+        onClick={() => openForGame(game)}
+        aria-label={diary ? "이날 일기 보기" : "일기 쓰기"}
+      >
+        {diary ? moodEmoji(diary.mood) : "일기"}
+      </button>
     </li>
   );
 }

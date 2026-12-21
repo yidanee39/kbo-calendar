@@ -1,11 +1,16 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { migrateLegacyKeys } from "./lib/useStoredState.js";
-import { useAuth } from "./lib/auth.js";
+import { devAlert, useAuth } from "./lib/auth.js";
+import { BACKEND_READY } from "./lib/supabase.js";
+import { DiaryContext, useDiaries } from "./lib/diaries.jsx";
+import { gameKeyOf } from "./lib/schedule.js";
 import { usePersonalSettings } from "./lib/usePersonalSettings.js";
 import { useRoute } from "./lib/router.jsx";
 import Header from "./components/Header.jsx";
 import GroupModal from "./components/GroupModal.jsx";
 import LoginModal from "./components/LoginModal.jsx";
+import DiaryModal from "./components/DiaryModal.jsx";
+import DiaryPage from "./pages/DiaryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import GroupPage from "./pages/GroupPage.jsx";
 import ManagePage from "./pages/ManagePage.jsx";
@@ -20,6 +25,8 @@ export default function App() {
   const [groupOpen, setGroupOpen] = useState(false);
   const [login, setLogin] = useState(null); // 로그인 창에 보여 줄 안내 문구, null이면 닫힘
   const [title, setTitle] = useState(null);
+  const diaries = useDiaries(auth.user);
+  const [diaryTarget, setDiaryTarget] = useState(null); // { date, gameKey }
 
   const needLogin = useCallback((reason) => {
     setGroupOpen(false);
@@ -28,13 +35,27 @@ export default function App() {
 
   const pageProps = { user: auth.user, onNeedLogin: needLogin, onTitle: setTitle };
 
+  // 경기 줄의 [일기]. 서버 연결 전에는 "개발 중", 비로그인이면 로그인 안내
+  const diaryContext = useMemo(
+    () => ({
+      byDate: diaries.byDate,
+      openForGame: (game) => {
+        if (!BACKEND_READY) return devAlert();
+        if (!auth.user) return needLogin("일기를 쓰려면 로그인이 필요해요.");
+        setDiaryTarget({ date: game.d, gameKey: gameKeyOf(game) });
+      },
+    }),
+    [diaries.byDate, auth.user, needLogin]
+  );
+
   return (
-    <>
+    <DiaryContext.Provider value={diaryContext}>
       <Header user={auth.user} subtitle={title} onGroup={() => setGroupOpen(true)} onLogin={() => setLogin("")} />
 
       {route.name === "home" && <HomePage personal={personal} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} />}
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
+      {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
       {route.name === "notfound" && <MessagePage title="페이지를 찾을 수 없어요">주소를 다시 확인해 주세요.</MessagePage>}
 
       {groupOpen && (
@@ -46,6 +67,17 @@ export default function App() {
         />
       )}
       {login !== null && <LoginModal reason={login} onClose={() => setLogin(null)} />}
-    </>
+      {diaryTarget && (
+        <DiaryModal
+          key={diaryTarget.date}
+          date={diaryTarget.date}
+          gameKey={diaryTarget.gameKey}
+          existing={diaries.byDate[diaryTarget.date] ?? null}
+          onSave={diaries.save}
+          onDelete={diaries.remove}
+          onClose={() => setDiaryTarget(null)}
+        />
+      )}
+    </DiaryContext.Provider>
   );
 }

@@ -88,14 +88,13 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
   return (
     <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {open ? (
-        <div className="team-bar">
-          <TeamChips teams={draft} onToggle={toggleTeam} onToggleAll={toggleAll} />
+        <TeamChips teams={draft} onToggle={toggleTeam} onToggleAll={toggleAll}>
           {onSaveTeams && (
             <button className="bar-btn primary" onClick={save} disabled={saving}>
               저장
             </button>
           )}
-        </div>
+        </TeamChips>
       ) : (
         <div className="team-bar collapsed">
           <p className="team-summary">

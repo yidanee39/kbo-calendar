@@ -1,5 +1,7 @@
 import { TEAM_BY_ID } from "../data/teams.js";
 import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
+import { moodEmoji } from "../data/moods.js";
+import { useDiaryContext } from "../lib/diaries.jsx";
 
 // One selected team: "@상대" + start time.
 // Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
@@ -30,6 +32,7 @@ function TeamTag({ game, teams }) {
 function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const key = dateKey(month, day);
   const list = gamesOn(key, teams);
+  const diary = useDiaryContext().byDate[key];
   const cls = ["cell", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
     .filter(Boolean)
     .join(" ");
@@ -42,6 +45,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
       onClick={() => onSelect(key)}
     >
       <span className="num">{day}</span>
+      {diary && <span className="cell-mood" aria-label="일기 있음">{moodEmoji(diary.mood)}</span>}
       {list.length > 0 &&
         (teams ? (
           list.map((g) => <TeamTag key={g.a + g.h} game={g} teams={teams} />)

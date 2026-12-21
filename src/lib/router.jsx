@@ -5,6 +5,7 @@ import { normalizeCode, isValidCode } from "./groupCode.js";
 export const BASE = import.meta.env.BASE_URL || "/";
 
 // /kbo-calendar/              → { name: "home" }
+// /kbo-calendar/diary         → { name: "diary" } (내 일기)
 // /kbo-calendar/{코드}        → { name: "group", code }
 // /kbo-calendar/{코드}/manage → { name: "manage", code }
 // 그 밖                       → { name: "notfound" }
@@ -12,6 +13,7 @@ export function parseRoute(pathname) {
   const rest = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname.replace(/^\//, "");
   const parts = rest.split("/").filter(Boolean).map(decodeURIComponent);
   if (parts.length === 0 || (parts.length === 1 && parts[0] === "index.html")) return { name: "home" };
+  if (parts.length === 1 && parts[0] === "diary") return { name: "diary" };
   const code = normalizeCode(parts[0]);
   if (!isValidCode(code)) return { name: "notfound" };
   if (parts.length === 1) return { name: "group", code };
@@ -20,7 +22,9 @@ export function parseRoute(pathname) {
 }
 
 export const pathFor = (route) =>
-  route.name === "group" ? `${BASE}${route.code}` : route.name === "manage" ? `${BASE}${route.code}/manage` : BASE;
+  route.name === "diary"
+    ? `${BASE}diary`
+    : route.name === "group" ? `${BASE}${route.code}` : route.name === "manage" ? `${BASE}${route.code}/manage` : BASE;
 
 const listeners = new Set();
 

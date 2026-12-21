@@ -63,6 +63,33 @@ export async function saveUserSettings(userId, settings) {
   if (error) throw error;
 }
 
+// ── 경기 일기 (game_diaries) ───────────────────────────────────
+// 내 일기 전부. 하루에 하나라 많아야 수백 개예요.
+export async function fetchDiaries(userId) {
+  const sb = await client();
+  const { data, error } = await sb
+    .from("game_diaries")
+    .select("game_key, game_date, mood, watched, seat, mvp, content, updated_dt")
+    .eq("user_id", userId);
+  if (error) throw error;
+  return data ?? [];
+}
+
+// 그날 일기가 있으면 고치고, 없으면 새로 써요 (하루 하나: user_id + game_date)
+export async function saveDiary(userId, diary) {
+  const sb = await client();
+  const row = { user_id: userId, ...diary };
+  const { error } = await sb.from("game_diaries").upsert(row, { onConflict: "user_id,game_date" });
+  if (error) throw error;
+  return row;
+}
+
+export async function deleteDiary(userId, gameDate) {
+  const sb = await client();
+  const { error } = await sb.from("game_diaries").delete().eq("user_id", userId).eq("game_date", gameDate);
+  if (error) throw error;
+}
+
 // ── 그룹 ──────────────────────────────────────────────────────
 // 없는 그룹이면 null
 export const getGroup = (code) => rpc("get_group", { p_code: code });
