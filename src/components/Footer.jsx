@@ -8,7 +8,7 @@ export const KAKAO_CHANNEL_CHAT_URL = "";
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <span>© 2026 KBO 캘린더</span>
+      <span>© 2026 yidanee39</span>
       <span aria-hidden="true">·</span>
       {KAKAO_CHANNEL_CHAT_URL ? (
         <a className="link-btn" href={KAKAO_CHANNEL_CHAT_URL} target="_blank" rel="noopener noreferrer">
