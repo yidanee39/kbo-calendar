@@ -676,6 +676,9 @@ $$;
 -- ─────────────────────────────────────────────────────────────
 revoke execute on all functions in schema public from public, anon, authenticated;
 
+-- 새 Supabase 프로젝트는 public 테이블을 Data API에 자동으로 열지 않아요. 앱이 직접 읽고 쓰는 테이블만 명시해서 열어요(행 단위 권한은 RLS가 지켜요).
+grant select on public.profiles, public.member_levels, public.level_permissions to authenticated;
+grant select, insert, update, delete on public.user_settings to authenticated;
 grant execute on function public.get_group(text) to anon, authenticated;
 grant execute on function public.has_permission(text, text) to authenticated;
 grant execute on function public.create_group(text, text, jsonb) to authenticated;

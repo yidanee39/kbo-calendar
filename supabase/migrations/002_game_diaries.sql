@@ -41,3 +41,5 @@ create policy "본인 일기 삭제" on public.game_diaries
 
 -- 비로그인(anon)은 아무것도 못 해요.
 revoke all on public.game_diaries from anon;
+-- Data API 자동 노출이 꺼진 새 프로젝트에서도 쓸 수 있게 로그인 사용자에게만 명시해서 열어요(본인 행만: RLS).
+grant select, insert, update, delete on public.game_diaries to authenticated;
