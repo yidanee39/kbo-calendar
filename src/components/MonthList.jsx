@@ -1,0 +1,34 @@
+import { DATE_KEYS, formatDate, gamesOn, monthOf } from "../lib/schedule.js";
+import GameRow from "./GameRow.jsx";
+
+export default function MonthList({ month, team }) {
+  const days = DATE_KEYS.filter((k) => monthOf(k) === month)
+    .map((k) => ({ key: k, list: gamesOn(k, team) }))
+    .filter((d) => d.list.length);
+
+  if (!days.length) {
+    return (
+      <section className="card">
+        <p className="none">{month}월에는 아직 편성된 경기가 없어요.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card">
+      {days.map(({ key, list }) => {
+        const { text, weekday } = formatDate(key);
+        return (
+          <div className="list-day" key={key}>
+            <h3 className={weekday === 0 ? "sun" : weekday === 6 ? "sat" : ""}>{text}</h3>
+            <ul className="games">
+              {list.map((g) => (
+                <GameRow key={g.a + g.h} game={g} team={team} />
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
