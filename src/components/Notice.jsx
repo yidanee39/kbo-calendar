@@ -3,12 +3,15 @@ import { GAMES_PER_TEAM, TOTAL_GAMES, gamesOfTeams, monthHasGames } from "../lib
 
 export default function Notice({ month, teams }) {
   const count = gamesOfTeams(teams).length;
+  if (teams && teams.length === 0) {
+    return <p className="notice">선택한 구단이 없어요. 위에서 구단을 골라 주세요.</p>;
+  }
   return (
     <p className="notice">
       {!monthHasGames(month) && `${month}월 경기는 아직 편성되지 않았어요. `}
-      {teams.length === 1
+      {teams?.length === 1
         ? `${TEAM_BY_ID[teams[0]].name}: 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
-        : teams.length > 1
+        : teams?.length > 1
         ? `선택한 ${teams.length}개 구단(${teams.join(", ")}): 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
         : `지금까지 편성된 ${count}경기 (전체 ${TOTAL_GAMES}경기). `}
       KBO가 2026년 12월 18일 발표한 일정에는 8월 29일까지만 들어 있고, 남은 경기(구단당 9경기)는 우천 취소 경기와

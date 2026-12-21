@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
-import { TEAMS } from "../data/teams.js";
+import { ALL_TEAM_IDS, TEAMS } from "../data/teams.js";
 
-// Several teams can be selected at once. 전체 clears the selection.
-export default function TeamChips({ teams, onToggle, onClear }) {
+// Several teams can be selected at once.
+// 전체: selects every team; pressing it again while every team is selected clears the selection.
+export default function TeamChips({ teams, onToggle, onToggleAll }) {
   const navRef = useRef(null);
+  const all = teams.length === ALL_TEAM_IDS.length;
 
   useEffect(() => {
     if (teams.length === 1) {
@@ -13,7 +15,7 @@ export default function TeamChips({ teams, onToggle, onClear }) {
 
   return (
     <nav className="teams" aria-label="구단 선택 (여러 개 선택 가능)" ref={navRef}>
-      <button className="chip" aria-pressed={teams.length === 0} onClick={onClear}>
+      <button className="chip" aria-pressed={all} onClick={onToggleAll}>
         전체
       </button>
       {TEAMS.map((t) => (

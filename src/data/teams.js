@@ -18,6 +18,9 @@ export const byReading = (a, b) => a.reading.localeCompare(b.reading, "ko");
 // KIA, 두산, 롯데, 삼성, SSG, NC, LG, KT, 키움, 한화
 export const TEAMS = [...TEAM_LIST].sort(byReading);
 
+// Every team id in 가나다 order. Selecting all of these is "전체".
+export const ALL_TEAM_IDS = TEAMS.map((t) => t.id);
+
 export const TEAM_BY_ID = Object.fromEntries(TEAMS.map((t) => [t.id, t]));
 
 // Sort team ids in 가나다 order of their Korean reading.

@@ -11,7 +11,7 @@ function TeamName({ id, dim }) {
 }
 
 export default function GameRow({ game, teams }) {
-  const filtered = teams.length > 0;
+  const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
   return (

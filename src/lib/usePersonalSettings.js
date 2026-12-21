@@ -5,10 +5,9 @@ import { fetchUserSettings, saveUserSettings } from "./api.js";
 
 const readDevice = () => normalizeSettings({ teams: readLocal("teams"), view: readLocal("view") });
 
-const writeDevice = (s) => {
-  writeLocal("teams", s.teams);
-  writeLocal("view", s.view);
-};
+// 바뀐 키만 써요. 보기만 바꿨는데 구단까지 "저장됨"이 되지 않게 하려는 거예요.
+const writeDevice = (patch) => Object.entries(patch).forEach(([k, v]) => writeLocal(k, v));
+const deviceHasTeams = () => readLocal("teams") !== undefined;
 
 const dismissKey = (userId) => `sync-dismissed:${userId}`;
 
@@ -25,6 +24,8 @@ export function usePersonalSettings({ user, checking }) {
   const [prompt, setPrompt] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState(null);
+  // 구단 선택을 [저장]한 적이 있는지. 있으면 칩 줄을 접은 채로 시작해요.
+  const [teamsSaved, setTeamsSaved] = useState(deviceHasTeams);
   const userId = user?.id ?? null;
   const sourceRef = useRef(source);
   sourceRef.current = source;
@@ -39,6 +40,7 @@ export function usePersonalSettings({ user, checking }) {
       setSource("device");
       setPrompt(false);
       setSettings(readDevice());
+      setTeamsSaved(deviceHasTeams());
       return undefined;
     }
 
@@ -51,6 +53,7 @@ export function usePersonalSettings({ user, checking }) {
           // DB에 값 있음 → DB 값으로 표시
           setSource("account");
           setSettings(saved);
+          setTeamsSaved(true);
           setPrompt(false);
           return;
         }
@@ -76,16 +79,18 @@ export function usePersonalSettings({ user, checking }) {
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
+  // patch: { teams } 또는 { view }. 구단은 [저장]을 누를 때, 보기는 바꿀 때 바로 불려요.
   const update = useCallback(
     (patch) => {
-      const cur = settingsRef.current;
-      const next = normalizeSettings({ ...cur, ...(typeof patch === "function" ? patch(cur) : patch) });
+      const next = normalizeSettings({ ...settingsRef.current, ...patch });
+      const changed = Object.fromEntries(Object.keys(patch).map((k) => [k, next[k]]));
       settingsRef.current = next;
       setSettings(next);
+      if ("teams" in patch) setTeamsSaved(true);
       if (sourceRef.current === "account" && userId) {
-        saveUserSettings(userId, next).catch(() => setError("계정에 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요."));
+        saveUserSettings(userId, changed).catch(() => setError("계정에 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요."));
       } else {
-        writeDevice(next);
+        writeDevice(changed);
       }
     },
     [userId]
@@ -113,6 +118,7 @@ export function usePersonalSettings({ user, checking }) {
 
   return {
     settings,
+    teamsSaved,
     ready: !checking,
     source,
     update,

@@ -11,11 +11,11 @@ export const LEVEL_NAMES = { 1: "그룹장", 2: "매니저", 3: "정회원", 4: 
 
 // 그룹 화면 (/kbo-calendar/{코드})
 // - 개인 설정 키(kbo-calendar:teams, view)는 읽지도 쓰지도 않아요.
-// - group.manage 권한(1등급)이 있으면 칩·보기 변경이 그룹에 저장되고,
-//   없으면 화면에서만 잠깐 바뀌고(보기 전용) 새로고침하면 그룹 설정으로 돌아가요.
+// - group.state 권한(1·2등급)이 있으면 [저장]으로 구단을, 보기 버튼으로 보기를 그룹에 저장해요.
+// - 없으면 저장 버튼 없이 화면에서만 잠깐 바뀌고(보기 전용), 새로고침하면 그룹 설정으로 돌아가요.
 export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
   const { group, status, reload, state, can } = useGroup(code, user?.id);
-  const [local, setLocal] = useState(null); // 보기 전용일 때 화면에서만 바꾼 값
+  const [localView, setLocalView] = useState(null); // 보기 전용일 때 화면에서만 바꾼 보기
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,24 +38,24 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
     );
   }
 
-  const canEdit = can("group.manage");
-  const settings = canEdit ? state : local ?? state;
+  const canEdit = can("group.state");
+  const settings = canEdit ? state : { ...state, view: localView ?? state.view };
   const me = group?.me;
 
-  const onChange = async (patch) => {
+  // 그룹 설정 저장. 실패하면 오류를 보여 주고 다시 던져서 칩 줄이 펼쳐진 채로 남게 해요.
+  const saveState = async (patch) => {
     const next = normalizeSettings({ ...settings, ...patch });
-    if (!canEdit) {
-      setLocal(next);
-      return;
-    }
     try {
       for (const key of Object.keys(patch)) await setGroupState(code, key, next[key]);
       await reload();
       setError("");
     } catch (err) {
       setError(errorMessage(err));
+      throw err;
     }
   };
+
+  const onChange = (patch) => (canEdit ? saveState(patch).catch(() => {}) : setLocalView(patch.view));
 
   const startJoin = () => (user ? setJoining(true) : onNeedLogin("가입 신청을 하려면 로그인이 필요해요."));
 
@@ -75,7 +75,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
     <p className="info-line">가입 승인을 기다리고 있어요 · 지금은 보기 전용이에요</p>
   ) : (
     <p className="info-line">
-      보기 전용이에요{local ? " · 바꾼 구단은 저장되지 않아요" : ""} ·{" "}
+      보기 전용이에요 · 구단을 바꿔 봐도 저장되지 않아요 ·{" "}
       <button className="link-btn" onClick={startJoin}>가입 신청</button>
     </p>
   );
@@ -85,6 +85,8 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
       <CalendarView
         settings={settings}
         onChange={onChange}
+        onSaveTeams={canEdit ? (teams) => saveState({ teams }) : undefined}
+        startCollapsed={canEdit}
         aboveBar={
           <>
             {statusLine}

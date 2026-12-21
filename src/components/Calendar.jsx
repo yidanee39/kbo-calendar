@@ -43,7 +43,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
     >
       <span className="num">{day}</span>
       {list.length > 0 &&
-        (teams.length ? (
+        (teams ? (
           list.map((g) => <TeamTag key={g.a + g.h} game={g} teams={teams} />)
         ) : (
           <>

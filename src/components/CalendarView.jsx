@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_COLOR, TEAM_BY_ID, sortTeamIds } from "../data/teams.js";
+import { ALL_TEAM_IDS, DEFAULT_COLOR, TEAM_BY_ID, sortTeamIds } from "../data/teams.js";
 import { MONTHS, defaultDay, initialMonth } from "../lib/schedule.js";
 import TeamChips from "./TeamChips.jsx";
 import MonthNav from "./MonthNav.jsx";
@@ -8,21 +8,59 @@ import DayDetail from "./DayDetail.jsx";
 import MonthList from "./MonthList.jsx";
 import Notice from "./Notice.jsx";
 
+// Schedule helpers take null for 전체 (every team selected) and [] for none.
+const forDisplay = (teams) => (teams.length === ALL_TEAM_IDS.length ? null : teams);
+
+export const describeTeams = (teams) =>
+  teams.length === ALL_TEAM_IDS.length ? "전체 구단" : teams.length === 0 ? "선택한 구단 없음" : teams.join(" · ");
+
 // 구단 칩, 월 이동, 달력/목록, 안내 문구. 개인 모드와 그룹 화면이 함께 써요.
-// settings: { teams, view }   onChange(patch): 값이 바뀔 때
-// aboveBar: 칩 줄 아래에 끼워 넣을 내용 (안내 줄, 그룹 상태 등)
-export default function CalendarView({ settings, onChange, aboveBar }) {
-  const { teams, view } = settings;
+//
+// settings      : 저장된 값 { teams, view }
+// onChange      : 보기(달력/목록)를 바꿀 때. 보기는 바로 저장돼요
+// onSaveTeams   : [저장]을 누를 때. 없으면 저장 버튼 없이 화면에서만 바뀌어요(그룹 보기 전용)
+// startCollapsed: 저장된 구단이 있으면 칩 줄을 접은 채로 시작
+// aboveBar      : 칩 줄 아래에 끼워 넣을 내용 (안내 줄, 그룹 상태 등)
+//
+// 칩을 누르면 달력은 바로 바뀌고, [저장]을 눌러야 기억돼요. 저장하면 칩 줄이 요약 한 줄로 접히고
+// 버튼은 [변경]으로 바뀌어요.
+export default function CalendarView({ settings, onChange, onSaveTeams, startCollapsed = false, aboveBar }) {
+  const { view } = settings;
+  const savedKey = settings.teams.join(",");
+  const [draft, setDraft] = useState(settings.teams);
+  const [open, setOpen] = useState(!(onSaveTeams && startCollapsed));
+  const [saving, setSaving] = useState(false);
+  const teams = forDisplay(draft);
   const [month, setMonth] = useState(initialMonth);
   const [selected, setSelected] = useState(() => defaultDay(initialMonth(), teams));
 
+  // 저장된 값이 바뀌면(저장 완료, 계정 설정 불러옴 등) 화면을 그 값으로 맞추고 접힘 상태도 다시 정해요.
+  useEffect(() => {
+    setDraft(settings.teams);
+    setOpen(!(onSaveTeams && startCollapsed));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedKey, startCollapsed]);
+
   // Page accent: the team's color when exactly one team is selected, otherwise navy.
   useEffect(() => {
-    document.documentElement.style.setProperty("--team", teams.length === 1 ? TEAM_BY_ID[teams[0]].color : DEFAULT_COLOR);
-  }, [teams]);
+    document.documentElement.style.setProperty("--team", draft.length === 1 ? TEAM_BY_ID[draft[0]].color : DEFAULT_COLOR);
+  }, [draft]);
 
   const toggleTeam = (id) =>
-    onChange({ teams: sortTeamIds(teams.includes(id) ? teams.filter((t) => t !== id) : [...teams, id]) });
+    setDraft((cur) => sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]));
+  const toggleAll = () => setDraft((cur) => (cur.length === ALL_TEAM_IDS.length ? [] : [...ALL_TEAM_IDS]));
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await onSaveTeams(draft);
+      setOpen(false);
+    } catch {
+      /* 저장 실패: 칩 줄을 펼친 채로 두고, 오류 안내는 부모가 보여 줘요 */
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const goMonth = (delta) => {
     const i = MONTHS.indexOf(month) + delta;
@@ -49,7 +87,27 @@ export default function CalendarView({ settings, onChange, aboveBar }) {
 
   return (
     <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <TeamChips teams={teams} onToggle={toggleTeam} onClear={() => onChange({ teams: [] })} />
+      {open ? (
+        <div className="team-bar">
+          <TeamChips teams={draft} onToggle={toggleTeam} onToggleAll={toggleAll} />
+          {onSaveTeams && (
+            <button className="bar-btn primary" onClick={save} disabled={saving}>
+              저장
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="team-bar collapsed">
+          <p className="team-summary">
+            {draft.length > 0 && draft.length < ALL_TEAM_IDS.length &&
+              draft.map((id) => <i key={id} style={{ background: TEAM_BY_ID[id].color }} />)}
+            <span>{describeTeams(draft)}</span>
+          </p>
+          <button className="bar-btn" onClick={() => setOpen(true)}>
+            변경
+          </button>
+        </div>
+      )}
       {aboveBar}
 
       <div className="bar">
@@ -64,7 +122,7 @@ export default function CalendarView({ settings, onChange, aboveBar }) {
         <div className="cal-wrap">
           <section>
             <Calendar month={month} teams={teams} selected={selected} onSelect={setSelected} />
-            {teams.length > 0 && (
+            {teams?.length > 0 && (
               <div className="legend">
                 <span><b />홈 경기</span>
                 <span><b className="away" />원정 경기</span>

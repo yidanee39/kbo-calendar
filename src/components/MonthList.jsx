@@ -9,7 +9,9 @@ export default function MonthList({ month, teams }) {
   if (!days.length) {
     return (
       <section className="card">
-        <p className="none">{month}월에는 아직 편성된 경기가 없어요.</p>
+        <p className="none">
+          {teams && teams.length === 0 ? "구단을 선택하면 경기가 보여요." : `${month}월에는 아직 편성된 경기가 없어요.`}
+        </p>
       </section>
     );
   }

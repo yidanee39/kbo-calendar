@@ -4,13 +4,15 @@ import { describeSettings } from "../lib/settings.js";
 
 // 개인 모드 (/kbo-calendar/). 설정 저장 흐름은 usePersonalSettings가 맡아요.
 export default function HomePage({ personal }) {
-  const { settings, update, prompt, banner, saveToAccount, declinePrompt, error } = personal;
+  const { settings, teamsSaved, update, prompt, banner, saveToAccount, declinePrompt, error } = personal;
 
   return (
     <>
       <CalendarView
         settings={settings}
         onChange={update}
+        onSaveTeams={(teams) => update({ teams })}
+        startCollapsed={teamsSaved}
         aboveBar={
           <>
             {banner && (

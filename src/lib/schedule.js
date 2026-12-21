@@ -38,16 +38,17 @@ export const GAMES_BY_DATE = (() => {
 
 export const DATE_KEYS = [...GAMES_BY_DATE.keys()].sort();
 
-// `teams` is an array of selected team ids; an empty array means 전체 (all teams).
+// `teams` is an array of selected team ids, or null for 전체 (every team, shown without per-team tags).
+// An empty array means no team is selected, so no games are shown.
 export const involves = (g, teams) => teams.includes(g.a) || teams.includes(g.h);
 
 export function gamesOn(key, teams) {
   const list = GAMES_BY_DATE.get(key) ?? [];
-  return teams.length ? list.filter((g) => involves(g, teams)) : list;
+  return teams ? list.filter((g) => involves(g, teams)) : list;
 }
 
 export function gamesOfTeams(teams) {
-  return teams.length ? games.filter((g) => involves(g, teams)) : games;
+  return teams ? games.filter((g) => involves(g, teams)) : games;
 }
 
 // The selected team a game is shown for: the home team if it is selected, else the away team.

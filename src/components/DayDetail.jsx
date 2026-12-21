@@ -24,7 +24,13 @@ export default function DayDetail({ dateKey, teams }) {
           ))}
         </ul>
       ) : (
-        <p className="none">{teams.length ? `${teams.join(", ")} 경기가 없는 날이에요.` : "경기가 없는 날이에요."}</p>
+        <p className="none">
+          {!teams
+            ? "경기가 없는 날이에요."
+            : teams.length
+            ? `${teams.join(", ")} 경기가 없는 날이에요.`
+            : "구단을 선택하면 경기가 보여요."}
+        </p>
       )}
     </section>
   );

@@ -1,7 +1,9 @@
-import { TEAM_BY_ID, sortTeamIds } from "../data/teams.js";
+import { ALL_TEAM_IDS, TEAM_BY_ID, sortTeamIds } from "../data/teams.js";
 
 // The two settings shared by personal mode, the account (user_settings) and groups (group_state).
-export const DEFAULT_SETTINGS = { teams: [], view: "cal" };
+// teams lists the selected team ids: every id = 전체, [] = none selected (no games shown).
+// Nothing saved yet means 전체.
+export const DEFAULT_SETTINGS = { teams: ALL_TEAM_IDS, view: "cal" };
 
 // Keep only known team ids, without duplicates, in 가나다 order.
 export const normalizeTeams = (v) =>
@@ -17,7 +19,9 @@ export function normalizeSettings(raw) {
   };
 }
 
-export const isDefaultSettings = (s) => s.teams.length === 0 && s.view === DEFAULT_SETTINGS.view;
+export const isDefaultSettings = (s) => s.teams.length === ALL_TEAM_IDS.length && s.view === DEFAULT_SETTINGS.view;
 
 export const describeSettings = (s) =>
-  `${s.teams.length ? s.teams.join("·") : "전체 구단"}, ${s.view === "list" ? "목록" : "달력"} 보기`;
+  `${s.teams.length === ALL_TEAM_IDS.length ? "전체 구단" : s.teams.length ? s.teams.join("·") : "선택한 구단 없음"}, ${
+    s.view === "list" ? "목록" : "달력"
+  } 보기`;

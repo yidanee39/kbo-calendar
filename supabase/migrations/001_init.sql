@@ -177,12 +177,13 @@ create trigger on_auth_user_created
 -- ─────────────────────────────────────────────────────────────
 insert into public.member_levels (level, name, description, sort_order) values
   (1, '그룹장', '모든 권한', 1),
-  (2, '매니저', '직관 일정 관리, 가입 승인, 낮은 등급 내보내기', 2),
+  (2, '매니저', '공유 구단·보기 변경, 직관 일정 관리, 가입 승인, 낮은 등급 내보내기', 2),
   (3, '정회원', '직관 일정 참여 신청·취소', 3),
   (4, '준회원', '직관 일정 참여 신청·취소. 가입 승인 시 기본 등급', 4);
 
 insert into public.level_permissions (level, permission) values
   (1, 'group.manage'),
+  (1, 'group.state'),             (2, 'group.state'),
   (1, 'member.change_level'),
   (1, 'member.approve'),          (2, 'member.approve'),
   (1, 'member.remove'),           (2, 'member.remove'),
@@ -443,7 +444,7 @@ security definer
 set search_path = public
 as $$
 begin
-  perform public._require_permission(p_code, 'group.manage');
+  perform public._require_permission(p_code, 'group.state');
   if not public._valid_state(p_key, p_value) then
     raise exception 'invalid_value' using errcode = 'P0001';
   end if;

@@ -1,4 +1,5 @@
-import { STORAGE_PREFIX } from "./storage.js";
+import { STORAGE_PREFIX, readLocal, writeLocal } from "./storage.js";
+import { ALL_TEAM_IDS } from "../data/teams.js";
 
 export { STORAGE_PREFIX };
 
@@ -17,5 +18,11 @@ export function migrateLegacyKeys() {
     localStorage.removeItem("kbo27-view");
   } catch {
     /* storage blocked */
+  }
+
+  // 저장 형식 2: 예전에는 teams가 []이면 "전체"였는데, 이제 []는 "선택 없음"이고 전체는 모든 구단 id예요.
+  if (readLocal("version") !== 2) {
+    if (Array.isArray(readLocal("teams")) && readLocal("teams").length === 0) writeLocal("teams", ALL_TEAM_IDS);
+    writeLocal("version", 2);
   }
 }
