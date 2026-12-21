@@ -1,12 +1,22 @@
 import { devAlert } from "../lib/auth.js";
 
-// 페이지 맨 아래(고정 아님). 문의하기는 서버 저장 방식으로 설계 중이라 지금은 "개발 중" 알럿이에요.
+// 문의는 카카오톡 채널 1:1 채팅으로 받아요(사이트에는 연락처를 저장하지 않음).
+// 채널을 만든 뒤 주소를 넣어 주세요. 예: "https://pf.kakao.com/_xxxxxx/chat"
+export const KAKAO_CHANNEL_CHAT_URL = "";
+
+// 페이지 맨 아래(고정 아님)
 export default function Footer() {
   return (
     <footer className="site-footer">
-      <span>© 2026 yidanee39</span>
+      <span>© 2026 KBO 캘린더</span>
       <span aria-hidden="true">·</span>
-      <button className="link-btn" onClick={devAlert}>문의하기</button>
+      {KAKAO_CHANNEL_CHAT_URL ? (
+        <a className="link-btn" href={KAKAO_CHANNEL_CHAT_URL} target="_blank" rel="noopener noreferrer">
+          문의하기
+        </a>
+      ) : (
+        <button className="link-btn" onClick={devAlert}>문의하기</button>
+      )}
     </footer>
   );
 }
