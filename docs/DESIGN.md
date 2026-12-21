@@ -272,6 +272,7 @@ erDiagram
 | `kbo-calendar:auth` | (Supabase 세션) | 설계 | 로그인 세션. 로그인 유지를 체크하면 localStorage, 아니면 sessionStorage에 같은 키로 저장 |
 | `kbo-calendar:remember-me` | `true` / `false` | 설계 | 로그인 유지 체크 상태 |
 | `kbo-calendar:sync-dismissed:{사용자ID}` | `true` | 설계 | "계정에 저장할까요?" 알럿에서 아니요를 누른 기록 |
+| `kbo-calendar:theme` | `"auto"` / `"light"` / `"dark"` | 구현됨 | 화면 모드. 없으면 자동(기기 설정). 하단의 [자동·밝게·어둡게]에서 바꿔요 |
 | `kbo-calendar:record-hint-dismissed` | `true` | 구현됨 | 로그인 전 경기기록 안내 줄을 닫은 기록 |
 | `kbo-calendar:changes` | (일정 변경 목록) | 구현됨 | 받아 둔 changes.json 사본 (10장) |
 | `kbo-calendar:admin-token` | (깃허브 토큰) | 구현됨 | 관리 페이지 토큰. 기억하기를 끄면 sessionStorage |
@@ -346,6 +347,7 @@ erDiagram
 ## 9. 하단과 문의하기
 
 - 페이지 맨 아래(고정 아님)에 "© 2026 yidanee39 · 문의하기".
+- 그 위에 화면 모드 버튼 [자동 · 밝게 · 어둡게]. 자동이면 기기 설정을 따르고, 고른 값은 이 기기에만 저장해요(`kbo-calendar:theme`). 첫 화면이 깜빡이지 않게 `index.html`의 짧은 스크립트가 먼저 적용해요.
 - **문의는 카카오톡 채널 1:1 채팅**으로 받아요. [문의하기]를 누르면 채널 채팅 링크가 새 탭으로 열려요.
   - 사이트는 문의 내용·연락처를 저장하지 않아요. 문의 테이블, 도배 방지, Turnstile이 필요 없어요.
   - 채널 개설과 1:1 채팅은 무료예요. 채팅 가능 시간, 차단은 카카오톡 채널 관리자센터에서 해요.

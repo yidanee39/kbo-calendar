@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0f1b3d" />
+    <script>
+      // 화면 모드(자동·밝게·어둡게)를 그리기 전에 적용해서 깜빡임을 막아요. src/lib/theme.js와 같은 규칙.
+      (function () {
+        var t = "auto";
+        try { t = JSON.parse(localStorage.getItem("kbo-calendar:theme")) || "auto"; } catch (e) {}
+        var dark = t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
     <meta name="description" content="2027 KBO 리그 10개 구단 정규시즌 경기 일정을 달력으로 확인하세요." />
     <title>2027 KBO 정규시즌 경기 일정 캘린더</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
