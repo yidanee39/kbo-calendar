@@ -38,7 +38,7 @@ export default function DayDetail({ dateKey, teams }) {
       {!loggedIn && active > 0 && (
         <p className="record-hint">
           <button className="link-btn" onClick={askLogin}>
-            ✏️ 로그인하면 경기마다 기록을 남길 수 있어요 →
+            ✏️ 로그인하면 경기마다 기록을 남길 수 있어요
           </button>
         </p>
       )}
