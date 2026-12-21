@@ -20,8 +20,10 @@ export function useAuth() {
         setChecking(false);
         return;
       }
-      const { data } = await sb.auth.getSession();
+      const { data, error } = await sb.auth.getSession();
       if (!alive) return;
+      if (error) console.warn("로그인 세션을 확인하지 못했어요", error);
+      reportLoginError();
       setUser(data.session?.user ?? null);
       setChecking(false);
       const { data: sub } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
@@ -36,6 +38,20 @@ export function useAuth() {
   }, []);
 
   return { user, checking };
+}
+
+// 카카오 로그인에서 돌아왔는데 실패했으면(주소에 error가 붙어 옴) 이유를 알려 주고 주소를 정리해요.
+function reportLoginError() {
+  try {
+    const params = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+    const msg = params.get("error_description") || params.get("error");
+    if (!msg) return;
+    console.warn("카카오 로그인 실패", msg);
+    alert(`로그인하지 못했어요.\n${msg}`);
+    history.replaceState(null, "", location.pathname);
+  } catch {
+    /* ignore */
+  }
 }
 
 // 카카오 로그인. 로그인 유지 체크 상태를 먼저 저장한 뒤 카카오 페이지로 이동해요.

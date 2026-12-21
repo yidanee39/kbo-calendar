@@ -62,7 +62,8 @@ export const authStorage = {
 export function hasStoredSession() {
   if (authStorage.getItem(AUTH_STORAGE_KEY) !== null) return true;
   try {
-    return new URLSearchParams(location.search).has("code");
+    const q = new URLSearchParams(location.search);
+    return q.has("code") || q.has("error");
   } catch {
     return false;
   }
