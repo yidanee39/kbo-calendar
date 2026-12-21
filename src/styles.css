@@ -45,8 +45,6 @@ a.head-btn { text-decoration: none; }
   h1 small { overflow: hidden; text-overflow: ellipsis; }
   .head-row h1 { overflow: hidden; }
   .home-link { display: block; overflow: hidden; text-overflow: ellipsis; }
-  /* 버튼이 3개(로그인 상태)면 제목은 "2027 KBO"만 */
-  header.many .title-rest { display: none; }
   .head-actions { gap: 4px; }
   .head-btn { padding: 6px 9px; font-size: 12px; }
 }

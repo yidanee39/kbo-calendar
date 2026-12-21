@@ -1,4 +1,4 @@
-# kbo-calendar
+# 야구달력 (kbo-calendar)
 
 2027 KBO 리그 정규시즌 10개 구단 경기 일정을 달력으로 보여 주는 모바일 웹사이트입니다. React + Vite로 만들었어요.
 

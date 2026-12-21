@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-2027 KBO 정규시즌 일정을 달력으로 보여 주는 모바일 웹사이트. React 19 + Vite 7, GitHub Pages(`/kbo-calendar/`)에 배포.
+**야구달력**: 2027 KBO 정규시즌 일정을 달력으로 보여 주는 모바일 웹사이트. React 19 + Vite 7, GitHub Pages(`/kbo-calendar/`)에 배포.
 사용자와는 한국어로 이야기해요.
 
 ## 명령어

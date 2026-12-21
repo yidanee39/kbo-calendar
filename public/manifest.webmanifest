@@ -1,6 +1,6 @@
 {
-  "name": "2027 KBO 경기 일정",
-  "short_name": "KBO 캘린더",
+  "name": "야구달력",
+  "short_name": "야구달력",
   "start_url": "/kbo-calendar/",
   "scope": "/kbo-calendar/",
   "display": "standalone",
