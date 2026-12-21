@@ -52,6 +52,7 @@ export default function App() {
   // 경기 줄의 [일기]. 서버 연결 전에는 "개발 중", 비로그인이면 로그인 안내
   const diaryContext = useMemo(
     () => ({
+      loggedIn: !!auth.user,
       byDate: diaries.byDate,
       // 날짜 카드의 [기록]: 하루에 하나라 날짜로 열어요. teams는 경기 고르기에서 먼저 보여 줄 구단
       openForDay: (date, teams) => {

@@ -272,6 +272,9 @@ erDiagram
 | `kbo-calendar:auth` | (Supabase 세션) | 설계 | 로그인 세션. 로그인 유지를 체크하면 localStorage, 아니면 sessionStorage에 같은 키로 저장 |
 | `kbo-calendar:remember-me` | `true` / `false` | 설계 | 로그인 유지 체크 상태 |
 | `kbo-calendar:sync-dismissed:{사용자ID}` | `true` | 설계 | "계정에 저장할까요?" 알럿에서 아니요를 누른 기록 |
+| `kbo-calendar:record-hint-dismissed` | `true` | 구현됨 | 로그인 전 경기기록 안내 줄을 닫은 기록 |
+| `kbo-calendar:changes` | (일정 변경 목록) | 구현됨 | 받아 둔 changes.json 사본 (10장) |
+| `kbo-calendar:admin-token` | (깃허브 토큰) | 구현됨 | 관리 페이지 토큰. 기억하기를 끄면 sessionStorage |
 | `kbo-calendar:groups` | `[{"code":"K7M2QX","name":"…","visitedAt":"…"}]` | 설계 | 최근 들어간 그룹 |
 | `kbo-calendar:group:{코드}:state` | `{"teams":[…],"view":"cal"}` | 설계 | 그룹 데이터 사본 (첫 화면을 빨리 그리는 용도) |
 
@@ -317,6 +320,7 @@ erDiagram
 | 위치 | 내용 |
 | --- | --- |
 | 날짜 카드 제목 줄 | 하루에 하나라 **버튼은 날짜 카드에 하나**: `[✏️ 기록]`, 써 둔 날은 `[😆 기록]`. 경기 줄에는 버튼이 없어요 |
+| 날짜 카드 맨 아래 (로그인 전) | [기록] 버튼 대신 회색 안내 한 줄 "✏️ 로그인하면 이 날의 경기기록을 남길 수 있어요 →"(누르면 로그인 창). 오른쪽 [×]로 닫으면 다시 안 보여요(`kbo-calendar:record-hint-dismissed`) |
 | 경기 줄 | 그날 기록이 **그 경기에 대한 것일 때만** 오른쪽에 이모지 |
 | 목록 보기 | 버튼 없음. 기록한 날의 날짜 제목 옆에 이모지 |
 | 기록 창 | 제목 "3월 26일 (금) 경기기록". 어떤 경기(고른 구단 경기가 먼저, 나머지는 "그 밖의 경기 N ▾"로 접힘. 처음엔 고른 구단의 첫 경기) · 이모지 8개 중 하나(필수) · [직관]/[집관] · 좌석(직관일 때만) · 오늘의 MVP · 기록 내용(글자 수 표시) · [삭제] [취소] [저장] |

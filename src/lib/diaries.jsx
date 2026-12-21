@@ -49,6 +49,6 @@ export function useDiaries(user) {
   return { byDate, loaded, save, remove };
 }
 
-// 달력·경기 카드에서 쓰는 값: { byDate, openForDay(date, teams), openForGame(game) }
-export const DiaryContext = createContext({ byDate: {}, openForDay: () => {}, openForGame: () => {} });
+// 달력·경기 카드에서 쓰는 값: { loggedIn, byDate, openForDay(date, teams), openForGame(game) }
+export const DiaryContext = createContext({ loggedIn: false, byDate: {}, openForDay: () => {}, openForGame: () => {} });
 export const useDiaryContext = () => useContext(DiaryContext);
