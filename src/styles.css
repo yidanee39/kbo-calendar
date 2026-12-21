@@ -276,9 +276,9 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .site-footer .link-btn { color: var(--muted); font-weight: 600; }
 
 /* ── 일정 변경 표시 ───────────────────────── */
-.tg.cancel { text-decoration: line-through; opacity: .45; }
-.tg.ghost { opacity: .45; border-style: dashed; }
-.tg.cancel small, .tg.ghost small { text-decoration: none; }
+/* 취소·이동해 간 경기: 이름에만 취소선, 아래 사유(→3/22)는 그대로 읽히게 */
+.tg.cancel, .tg.ghost { opacity: .45; }
+.tg.cancel .tg-name, .tg.ghost .tg-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .cnt-cancel { color: var(--sun); }
 .game.off .time { text-decoration: line-through; color: var(--muted); }
 .game.off .tn { opacity: .5; }
@@ -292,8 +292,15 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 /* ── 일정 관리 ─────────────────────────────── */
 .admin .admin-card + .admin-card { margin-top: 12px; }
 .link-btn.small { font-size: 12px; font-weight: 600; }
-.admin-save { display: flex; align-items: center; gap: 8px; padding: 4px 16px 14px; font-size: 13px; color: var(--muted); }
-.admin-save span { flex: 1; }
+.admin-save {
+  position: sticky; bottom: 0; z-index: 5; margin: 0 -16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bg); box-shadow: 0 -1px 0 var(--line), 0 -6px 16px rgba(0,0,0,.06);
+}
+.admin-save-row { display: flex; gap: 8px; }
+.admin-save-row .btn { height: 52px; font-size: 16px; padding: 0 18px; }
+.admin-save-btn { flex: 1; }
+.admin-status { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-align: center; }
 .pad-x { padding: 0 16px 12px; margin: 0; }
 .admin-game { flex-wrap: wrap; }
 .admin-game .who em { font-style: normal; color: var(--muted); font-weight: 500; font-size: 13px; }

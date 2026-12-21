@@ -20,15 +20,17 @@ function TeamTag({ game, teams }) {
   if (teams.length === 1) {
     return (
       <div className={tagClass(game, isHome)}>
-        {isHome ? "" : "@"}
-        {opponent}
+        <span className="tg-name">
+          {isHome ? "" : "@"}
+          {opponent}
+        </span>
         <small>{note ?? game.t}</small>
       </div>
     );
   }
   return (
     <div className={tagClass(game, isHome)} style={{ "--team": TEAM_BY_ID[team].color }}>
-      {team}
+      <span className="tg-name">{team}</span>
       <small>
         {note ?? (
           <>

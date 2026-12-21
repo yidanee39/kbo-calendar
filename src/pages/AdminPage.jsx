@@ -112,12 +112,6 @@ export default function AdminPage() {
         <h2 className="card-title">
           일정 관리 <button className="link-btn small" onClick={logout}>토큰 지우기</button>
         </h2>
-        <div className="admin-save">
-          <span>{dirty ? "저장하지 않은 변경이 있어요" : `저장된 변경 ${file.saved.length}건`}</span>
-          <button className="btn ghost small" onClick={() => setDraft(file.saved)} disabled={!dirty || busy}>되돌리기</button>
-          <button className="btn primary small" onClick={save} disabled={!dirty || busy}>저장</button>
-        </div>
-        {status && <p className="info-line pad-x">{status}</p>}
         <p className="admin-help">
           비로 취소 → 그 경기 [취소] · 재편성 날짜 발표 → 취소한 경기 [재편성] · 남은 경기 발표 → [경기 추가 편성].
           같은 날 같은 대진이 있으면 자동으로 더블헤더 2차전이 돼요.
@@ -142,6 +136,17 @@ export default function AdminPage() {
           </ul>
         )}
       </section>
+
+      {/* 저장 바: 화면 맨 아래에 붙어 있어서 어디까지 스크롤해도 바로 누를 수 있어요 */}
+      <div className="admin-save">
+        {status && <p className="admin-status">{status}</p>}
+        <div className="admin-save-row">
+          <button className="btn ghost" onClick={() => setDraft(file.saved)} disabled={!dirty || busy}>되돌리기</button>
+          <button className="btn primary admin-save-btn" onClick={save} disabled={!dirty || busy}>
+            {busy ? "저장하는 중…" : dirty ? `저장 (${draft.length}건)` : `저장됨 · ${file.saved.length}건`}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

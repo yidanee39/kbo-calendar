@@ -1,3 +1,4 @@
+// color: 구단 BI 대표색 (2026-12 대조). NC Dinos Blue, 두산 Navy, 키움 Burgundy, KT Black, SSG Charismatic Red, KIA Live Red
 // `reading` is how each name is read aloud in Korean. It is used only for sorting
 // (가나다 order) and is never shown on screen.
 const TEAM_LIST = [
@@ -5,12 +6,12 @@ const TEAM_LIST = [
   { id: "한화", reading: "한화", name: "한화 이글스", color: "#F37321", home: "대전" },
   { id: "SSG", reading: "에스에스지", name: "SSG 랜더스", color: "#CE0E2D", home: "문학" },
   { id: "삼성", reading: "삼성", name: "삼성 라이온즈", color: "#074CA1", home: "대구" },
-  { id: "NC", reading: "엔씨", name: "NC 다이노스", color: "#315288", home: "창원" },
-  { id: "KT", reading: "케이티", name: "KT 위즈", color: "#2b2b2b", home: "수원" },
+  { id: "NC", reading: "엔씨", name: "NC 다이노스", color: "#1D467D", home: "창원" },
+  { id: "KT", reading: "케이티", name: "KT 위즈", color: "#000000", home: "수원" },
   { id: "롯데", reading: "롯데", name: "롯데 자이언츠", color: "#041E42", home: "사직" },
   { id: "KIA", reading: "기아", name: "KIA 타이거즈", color: "#EA0029", home: "광주" },
-  { id: "두산", reading: "두산", name: "두산 베어스", color: "#131230", home: "잠실" },
-  { id: "키움", reading: "키움", name: "키움 히어로즈", color: "#820024", home: "고척" },
+  { id: "두산", reading: "두산", name: "두산 베어스", color: "#1A1748", home: "잠실" },
+  { id: "키움", reading: "키움", name: "키움 히어로즈", color: "#570514", home: "고척" },
 ];
 
 export const byReading = (a, b) => a.reading.localeCompare(b.reading, "ko");
