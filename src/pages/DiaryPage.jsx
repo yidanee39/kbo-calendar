@@ -4,7 +4,7 @@ import { GAME_BY_KEY, formatDate } from "../lib/schedule.js";
 import { BACKEND_READY } from "../lib/supabase.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 
-// 내 일기 모아 보기 (/kbo-calendar/diary). 구단 칩과 상관없이 내 일기를 모두 보여 줘요.
+// 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요.
 export default function DiaryPage({ user, loaded, onNeedLogin }) {
   const { byDate, openForGame } = useDiaryContext();
 
