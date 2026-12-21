@@ -53,10 +53,17 @@ export default function App() {
   const diaryContext = useMemo(
     () => ({
       byDate: diaries.byDate,
+      // 날짜 카드의 [기록]: 하루에 하나라 날짜로 열어요. teams는 경기 고르기에서 먼저 보여 줄 구단
+      openForDay: (date, teams) => {
+        if (!BACKEND_READY) return devAlert();
+        if (!auth.user) return needLogin("경기기록을 남기려면 로그인이 필요해요.");
+        setDiaryTarget({ date, teams });
+      },
+      // 기록 모아 보기에서 항목을 누를 때
       openForGame: (game) => {
         if (!BACKEND_READY) return devAlert();
-        if (!auth.user) return needLogin("일기를 쓰려면 로그인이 필요해요.");
-        setDiaryTarget({ date: game.d, gameKey: gameKeyOf(game) });
+        if (!auth.user) return needLogin("경기기록을 남기려면 로그인이 필요해요.");
+        setDiaryTarget({ date: game.d, gameKey: gameKeyOf(game), teams: null });
       },
     }),
     [diaries.byDate, auth.user, needLogin]
@@ -88,6 +95,7 @@ export default function App() {
           key={diaryTarget.date}
           date={diaryTarget.date}
           gameKey={diaryTarget.gameKey}
+          teams={diaryTarget.teams}
           existing={diaries.byDate[diaryTarget.date] ?? null}
           onSave={diaries.save}
           onDelete={diaries.remove}

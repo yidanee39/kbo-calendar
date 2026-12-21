@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { involves } from "../lib/schedule.js";
 import Modal from "./Modal.jsx";
 import { MOODS } from "../data/moods.js";
 import { activeGamesOn, formatDate, gameKeyOf } from "../lib/schedule.js";
@@ -8,16 +9,21 @@ const MAX_CONTENT = 1000;
 
 // 경기 일기 쓰기·고치기. 하루에 하나라서 date 기준으로 열려요.
 // existing: 그날 써 둔 일기(없으면 null), gameKey: 처음 고를 경기
-export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, onClose }) {
+// teams: 먼저 보여 줄 구단(null이면 전체). 고른 구단 경기가 앞에, 나머지는 "그 밖의 경기"로 접어 둬요.
+export default function DiaryModal({ date, gameKey, teams, existing, onSave, onDelete, onClose }) {
   const games = activeGamesOn(date, null);
+  const mainGames = teams ? games.filter((g) => involves(g, teams)) : games;
+  const otherGames = teams ? games.filter((g) => !involves(g, teams)) : [];
+  const first = mainGames[0] ?? games[0];
   const [form, setForm] = useState(() => ({
-    game_key: existing?.game_key ?? gameKey ?? (games[0] && gameKeyOf(games[0])),
+    game_key: existing?.game_key ?? gameKey ?? (first && gameKeyOf(first)),
     mood: existing?.mood ?? null,
     watched: existing?.watched ?? null,
     seat: existing?.seat ?? "",
     mvp: existing?.mvp ?? "",
     content: existing?.content ?? "",
   }));
+  const [showOthers, setShowOthers] = useState(() => otherGames.some((g) => gameKeyOf(g) === (existing?.game_key ?? gameKey)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -46,7 +52,7 @@ export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, 
   };
 
   const remove = async () => {
-    if (!confirm("이 일기를 지울까요? 되돌릴 수 없어요.")) return;
+    if (!confirm("이 경기기록을 지울까요? 되돌릴 수 없어요.")) return;
     setBusy(true);
     try {
       await onDelete(date);
@@ -59,13 +65,13 @@ export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, 
   };
 
   return (
-    <Modal title={`${formatDate(date).text} 일기`} onClose={onClose}>
+    <Modal title={`${formatDate(date).text} 경기기록`} onClose={onClose}>
       <form className="form diary-form" onSubmit={save}>
         {games.length > 1 && (
           <fieldset className="pick">
             <legend>어떤 경기?</legend>
             <div className="pick-row">
-              {games.map((g) => {
+              {[...mainGames, ...(showOthers ? otherGames : [])].map((g) => {
                 const key = gameKeyOf(g);
                 return (
                   <button
@@ -79,6 +85,11 @@ export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, 
                   </button>
                 );
               })}
+              {otherGames.length > 0 && !showOthers && (
+                <button type="button" className="pick-btn more" onClick={() => setShowOthers(true)}>
+                  그 밖의 경기 {otherGames.length} ▾
+                </button>
+              )}
             </div>
           </fieldset>
         )}
@@ -136,7 +147,7 @@ export default function DiaryModal({ date, gameKey, existing, onSave, onDelete, 
 
         <label>
           <span className="label-row">
-            일기 <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
+            기록 <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
           </span>
           <textarea
             value={form.content}

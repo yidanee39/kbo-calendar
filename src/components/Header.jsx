@@ -17,7 +17,7 @@ export default function Header({ user, subtitle, onGroup, onLogin }) {
         <div className="head-actions">
           {user && (
             <Link to={pathFor({ name: "diary" })} className="head-btn">
-              내 일기
+              기록
             </Link>
           )}
           <button className="head-btn" onClick={() => (BACKEND_READY ? onGroup() : devAlert())}>그룹 연결</button>

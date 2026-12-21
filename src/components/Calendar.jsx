@@ -58,7 +58,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
       onClick={() => onSelect(key)}
     >
       <span className="num">{day}</span>
-      {diary && <span className="cell-mood" aria-label="일기 있음">{moodEmoji(diary.mood)}</span>}
+      {diary && <span className="cell-mood" aria-label="경기기록 있음">{moodEmoji(diary.mood)}</span>}
       {list.length > 0 &&
         (teams ? (
           list.map((g) => <TeamTag key={g.k + (g.ghost ? "-ghost" : "")} game={g} teams={teams} />)

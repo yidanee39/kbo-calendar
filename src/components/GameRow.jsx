@@ -25,8 +25,10 @@ function StatusBadge({ game }) {
 }
 
 export default function GameRow({ game, teams }) {
-  const { byDate, openForGame } = useDiaryContext();
-  const diary = byDate[game.d];
+  const { byDate } = useDiaryContext();
+  const record = byDate[game.d];
+  // 그날 경기기록이 이 경기에 대한 것일 때만 이모지
+  const mine = record && !game.ghost && record.game_key === game.k ? record : null;
   const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
@@ -48,13 +50,7 @@ export default function GameRow({ game, teams }) {
         )}
         {game.s}
       </span>
-      {game.ghost || game.status === "cancelled" ? <span /> : <button
-        className={`diary-btn${diary ? " has" : ""}`}
-        onClick={() => openForGame(game)}
-        aria-label={diary ? "이날 일기 보기" : "일기 쓰기"}
-      >
-        {diary ? moodEmoji(diary.mood) : "일기"}
-      </button>}
+      <span className="row-mood" aria-label={mine ? "이 경기 기록" : undefined}>{mine ? moodEmoji(mine.mood) : ""}</span>
     </li>
   );
 }

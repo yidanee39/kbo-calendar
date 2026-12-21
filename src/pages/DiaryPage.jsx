@@ -8,11 +8,11 @@ import { useDiaryContext } from "../lib/diaries.jsx";
 export default function DiaryPage({ user, loaded, onNeedLogin }) {
   const { byDate, openForGame } = useDiaryContext();
 
-  if (!BACKEND_READY) return <MessagePage title="일기 기능은 준비 중이에요">서버 연결이 끝나면 경기마다 일기를 남길 수 있어요.</MessagePage>;
+  if (!BACKEND_READY) return <MessagePage title="경기기록은 준비 중이에요">서버 연결이 끝나면 경기마다 기록을 남길 수 있어요.</MessagePage>;
   if (!user) {
     return (
       <MessagePage title="로그인이 필요해요">
-        <button className="link-btn" onClick={() => onNeedLogin("내 일기는 로그인 후 볼 수 있어요.")}>로그인하기</button>
+        <button className="link-btn" onClick={() => onNeedLogin("경기기록은 로그인 후 볼 수 있어요.")}>로그인하기</button>
       </MessagePage>
     );
   }
@@ -41,7 +41,7 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
         {!loaded ? (
           <p className="none">불러오는 중…</p>
         ) : list.length === 0 ? (
-          <p className="none">경기 줄의 [일기]를 눌러 첫 일기를 남겨 보세요.</p>
+          <p className="none">날짜를 누르고 경기 카드의 [✏️ 기록]으로 첫 경기기록을 남겨 보세요.</p>
         ) : (
           <ul className="diary-list">
             {list.map((d) => {

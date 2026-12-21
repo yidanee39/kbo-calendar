@@ -1,7 +1,10 @@
 import { formatDate, gamesOn } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
+import { moodEmoji } from "../data/moods.js";
+import { useDiaryContext } from "../lib/diaries.jsx";
 
 export default function DayDetail({ dateKey, teams }) {
+  const { byDate, openForDay } = useDiaryContext();
   if (!dateKey) {
     return (
       <section className="card detail">
@@ -16,7 +19,14 @@ export default function DayDetail({ dateKey, teams }) {
     <section className="card detail" aria-live="polite">
       <div className="day-title">
         {formatDate(dateKey).text}
-        <span>{active ? `${active}경기` : ""}</span>
+        <span className="day-meta">
+          {active ? `${active}경기` : ""}
+          {active > 0 && (
+            <button className="record-btn" onClick={() => openForDay(dateKey, teams)}>
+              {byDate[dateKey] ? moodEmoji(byDate[dateKey].mood) : "✏️"} 기록
+            </button>
+          )}
+        </span>
       </div>
       {list.length ? (
         <ul className="games">
