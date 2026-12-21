@@ -1,0 +1,13 @@
+{
+  "name": "2027 KBO 경기 일정",
+  "short_name": "KBO 캘린더",
+  "start_url": "/kbo-calendar/",
+  "scope": "/kbo-calendar/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#0f1b3d",
+  "icons": [
+    { "src": "/kbo-calendar/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/kbo-calendar/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

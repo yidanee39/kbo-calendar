@@ -60,6 +60,8 @@ src/
     storage.js            kbo-calendar: 접두사 localStorage 도우미
     settings.js, groupCode.js, schedule.js, useStoredState.js
 supabase/migrations/001_init.sql   테이블, 권한(RLS), DB 함수
+public/                           파비콘, 홈 화면 아이콘, 링크 미리보기 이미지
+brand/                            로고 원본과 카카오톡 채널 프로필 이미지 (brand/README.md)
 ```
 
 ## 데이터
