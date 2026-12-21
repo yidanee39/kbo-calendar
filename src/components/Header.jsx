@@ -13,7 +13,7 @@ export default function Header({ user, subtitle, onGroup, onLogin }) {
           <small>{subtitle ?? "정규시즌 · 3월 20일 개막"}</small>
         </h1>
         <div className="head-actions">
-          <button className="head-btn" onClick={onGroup}>그룹 연결</button>
+          <button className="head-btn" onClick={() => (BACKEND_READY ? onGroup() : devAlert())}>그룹 연결</button>
           {user ? (
             <button className="head-btn" onClick={() => signOut()}>로그아웃</button>
           ) : (

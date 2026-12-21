@@ -1,6 +1,6 @@
 # 설계 문서
 
-> 상태: 그룹 기능 **코드와 DB 스크립트(`supabase/migrations/001_init.sql`)는 준비됐고, 서버 연결 전**이에요(`src/lib/supabase.js`의 `BACKEND_READY = false`). 지금은 로그인·그룹 생성·그룹 연결 버튼이 "개발 중입니다" 알림을 띄우고, 그룹 주소로 들어오면 "준비 중" 안내가 나와요. 직관 일정 화면은 DB 연결 후 함께 설계해요.
+> 상태: 그룹 기능 **코드와 DB 스크립트(`supabase/migrations/001_init.sql`)는 준비됐고, 서버 연결 전**이에요(`src/lib/supabase.js`의 `BACKEND_READY = false`). 지금은 헤더의 [그룹 연결]·[로그인] 버튼이 바로 "개발 중입니다" 알림을 띄우고, 그룹 주소로 들어오면 "준비 중" 안내가 나와요. 직관 일정 화면은 DB 연결 후 함께 설계해요.
 
 - 화면 디자인: [Figma · KBO 캘린더 2027](https://www.figma.com/design/00GoISwR9nZ59XCaogCIBh)
 - ERD: [FigJam · KBO 캘린더 2027 - DB ERD](https://www.figma.com/board/synqTQgt1rZM3cZvQINHA3)
