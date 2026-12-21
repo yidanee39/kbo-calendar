@@ -16,7 +16,7 @@
 
 지금은 `src/lib/supabase.js`의 `BACKEND_READY = false`로 꺼져 있어요. 켤 때:
 
-1. Supabase 프로젝트를 만들고 SQL Editor에서 `supabase/migrations/001_init.sql`을 실행해요
+1. Supabase 프로젝트를 만들고 SQL Editor에서 `supabase/migrations/`의 SQL 파일을 번호순(001 → 002)으로 실행해요
 2. `npm install @supabase/supabase-js`
 3. `.env.example`을 `.env.local`로 복사하고 주소와 anon key를 넣어요 (배포용 값은 GitHub Actions 설정에도 넣어야 해요)
 4. `src/lib/supabase.js`의 `loadClient()` 안 주석을 풀고 `BACKEND_READY`를 `true`로 바꿔요

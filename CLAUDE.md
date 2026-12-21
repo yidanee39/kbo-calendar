@@ -27,7 +27,7 @@ npm run build   # dist/
 ## 서버 연결
 
 - Supabase 연결은 `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. 지금은 꺼져 있고, 클라이언트 생성 코드는 주석이에요.
-- DB 스키마·권한·함수는 `supabase/migrations/001_init.sql`. 테이블을 바꿀 때는 새 번호의 마이그레이션 파일을 추가해요.
+- DB 스키마·권한·함수는 `supabase/migrations/`의 번호순 SQL 파일(001_init, 002_game_diaries). 테이블을 바꿀 때는 새 번호의 파일을 추가해요.
 - 비로그인 사용자는 서버 요청 없이 개인 모드를 쓸 수 있어야 해요. 그룹 화면은 개인 설정 키(`teams`, `view`)를 건드리지 않아요.
 
 ## 설계
