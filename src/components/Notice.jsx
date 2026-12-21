@@ -1,13 +1,15 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { GAMES_PER_TEAM, TOTAL_GAMES, gamesOfTeam, monthHasGames } from "../lib/schedule.js";
+import { GAMES_PER_TEAM, TOTAL_GAMES, gamesOfTeams, monthHasGames } from "../lib/schedule.js";
 
-export default function Notice({ month, team }) {
-  const count = gamesOfTeam(team).length;
+export default function Notice({ month, teams }) {
+  const count = gamesOfTeams(teams).length;
   return (
     <p className="notice">
       {!monthHasGames(month) && `${month}월 경기는 아직 편성되지 않았어요. `}
-      {team
-        ? `${TEAM_BY_ID[team].name}: 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
+      {teams.length === 1
+        ? `${TEAM_BY_ID[teams[0]].name}: 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
+        : teams.length > 1
+        ? `선택한 ${teams.length}개 구단(${teams.join(", ")}): 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
         : `지금까지 편성된 ${count}경기 (전체 ${TOTAL_GAMES}경기). `}
       KBO가 2026년 12월 18일 발표한 일정에는 8월 29일까지만 들어 있고, 남은 경기(구단당 9경기)는 우천 취소 경기와
       함께 시즌 중에 따로 편성돼요. 6월~9월 12일 주말·공휴일 경기는 오후 6시에 시작해요. 경기 시간과 일정은 바뀔 수

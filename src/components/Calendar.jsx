@@ -1,21 +1,35 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { DOW, YEAR, dateKey, gamesOn, todayKey } from "../lib/schedule.js";
+import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
 
-function TeamTag({ game, team }) {
+// One selected team: "@상대" + start time.
+// Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
+function TeamTag({ game, teams }) {
+  const team = focusTeam(game, teams);
   const isHome = game.h === team;
   const opponent = isHome ? game.a : game.h;
+  if (teams.length === 1) {
+    return (
+      <div className={`tg${isHome ? "" : " away"}`}>
+        {isHome ? "" : "@"}
+        {opponent}
+        <small>{game.t}</small>
+      </div>
+    );
+  }
   return (
-    <div className={`tg${isHome ? "" : " away"}`}>
-      {isHome ? "" : "@"}
-      {opponent}
-      <small>{game.t}</small>
+    <div className={`tg${isHome ? "" : " away"}`} style={{ "--team": TEAM_BY_ID[team].color }}>
+      {team}
+      <small>
+        {isHome ? "vs " : "@"}
+        {opponent}
+      </small>
     </div>
   );
 }
 
-function DayCell({ day, month, weekday, team, selected, onSelect }) {
+function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const key = dateKey(month, day);
-  const list = gamesOn(key, team);
+  const list = gamesOn(key, teams);
   const cls = ["cell", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
     .filter(Boolean)
     .join(" ");
@@ -29,8 +43,8 @@ function DayCell({ day, month, weekday, team, selected, onSelect }) {
     >
       <span className="num">{day}</span>
       {list.length > 0 &&
-        (team ? (
-          list.map((g) => <TeamTag key={g.a + g.h} game={g} team={team} />)
+        (teams.length ? (
+          list.map((g) => <TeamTag key={g.a + g.h} game={g} teams={teams} />)
         ) : (
           <>
             <div className="dots">
@@ -45,7 +59,7 @@ function DayCell({ day, month, weekday, team, selected, onSelect }) {
   );
 }
 
-export default function Calendar({ month, team, selected, onSelect }) {
+export default function Calendar({ month, teams, selected, onSelect }) {
   const firstWeekday = new Date(YEAR, month - 1, 1).getDay();
   const days = new Date(YEAR, month, 0).getDate();
   const trailing = (7 - ((firstWeekday + days) % 7)) % 7;
@@ -67,7 +81,7 @@ export default function Calendar({ month, team, selected, onSelect }) {
             day={i + 1}
             month={month}
             weekday={(firstWeekday + i) % 7}
-            team={team}
+            teams={teams}
             selected={selected}
             onSelect={onSelect}
           />

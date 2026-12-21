@@ -1,7 +1,7 @@
 import { formatDate, gamesOn } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
 
-export default function DayDetail({ dateKey, team }) {
+export default function DayDetail({ dateKey, teams }) {
   if (!dateKey) {
     return (
       <section className="card detail">
@@ -10,7 +10,7 @@ export default function DayDetail({ dateKey, team }) {
     );
   }
 
-  const list = gamesOn(dateKey, team);
+  const list = gamesOn(dateKey, teams);
   return (
     <section className="card detail" aria-live="polite">
       <div className="day-title">
@@ -20,11 +20,11 @@ export default function DayDetail({ dateKey, team }) {
       {list.length ? (
         <ul className="games">
           {list.map((g) => (
-            <GameRow key={g.a + g.h} game={g} team={team} />
+            <GameRow key={g.a + g.h} game={g} teams={teams} />
           ))}
         </ul>
       ) : (
-        <p className="none">{team ? `${team} 경기가 없는 날이에요.` : "경기가 없는 날이에요."}</p>
+        <p className="none">{teams.length ? `${teams.join(", ")} 경기가 없는 날이에요.` : "경기가 없는 날이에요."}</p>
       )}
     </section>
   );

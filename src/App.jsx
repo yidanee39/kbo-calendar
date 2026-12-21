@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_COLOR, TEAM_BY_ID } from "./data/teams.js";
+import { DEFAULT_COLOR, TEAM_BY_ID, sortTeamIds } from "./data/teams.js";
 import { MONTHS, YEAR, defaultDay, initialMonth } from "./lib/schedule.js";
 import { downloadIcs } from "./lib/ics.js";
-import { useStoredState } from "./lib/useStoredState.js";
+import { migrateLegacyKeys, useStoredState } from "./lib/useStoredState.js";
 import TeamChips from "./components/TeamChips.jsx";
 import MonthNav from "./components/MonthNav.jsx";
 import Calendar from "./components/Calendar.jsx";
@@ -10,21 +10,32 @@ import DayDetail from "./components/DayDetail.jsx";
 import MonthList from "./components/MonthList.jsx";
 import Notice from "./components/Notice.jsx";
 
-export default function App() {
-  const [team, setTeam] = useStoredState("kbo27-team", "", (v) => v === "" || v in TEAM_BY_ID);
-  const [view, setView] = useStoredState("kbo27-view", "cal", (v) => v === "cal" || v === "list");
-  const [month, setMonth] = useState(initialMonth);
-  const [selected, setSelected] = useState(() => defaultDay(initialMonth(), team));
+migrateLegacyKeys();
 
+// Keep only known team ids, without duplicates, in 가나다 order.
+const normalizeTeams = (v) =>
+  Array.isArray(v) ? sortTeamIds([...new Set(v.filter((id) => id in TEAM_BY_ID))]) : undefined;
+const normalizeView = (v) => (v === "cal" || v === "list" ? v : undefined);
+
+export default function App() {
+  const [teams, setTeams] = useStoredState("teams", [], normalizeTeams);
+  const [view, setView] = useStoredState("view", "cal", normalizeView);
+  const [month, setMonth] = useState(initialMonth);
+  const [selected, setSelected] = useState(() => defaultDay(initialMonth(), teams));
+
+  // Page accent: the team's color when exactly one team is selected, otherwise navy.
   useEffect(() => {
-    document.documentElement.style.setProperty("--team", team ? TEAM_BY_ID[team].color : DEFAULT_COLOR);
-  }, [team]);
+    document.documentElement.style.setProperty("--team", teams.length === 1 ? TEAM_BY_ID[teams[0]].color : DEFAULT_COLOR);
+  }, [teams]);
+
+  const toggleTeam = (id) =>
+    setTeams((cur) => sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]));
 
   const goMonth = (delta) => {
     const i = MONTHS.indexOf(month) + delta;
     if (i < 0 || i >= MONTHS.length) return;
     setMonth(MONTHS[i]);
-    setSelected(defaultDay(MONTHS[i], team));
+    setSelected(defaultDay(MONTHS[i], teams));
   };
 
   // swipe left/right on touch screens to change month
@@ -50,8 +61,8 @@ export default function App() {
           <h1>
             {YEAR} KBO 경기 일정<small>정규시즌 · 3월 20일 개막</small>
           </h1>
-          {team && (
-            <button className="ics-btn" onClick={() => downloadIcs(team)}>
+          {teams.length > 0 && (
+            <button className="ics-btn" onClick={() => downloadIcs(teams)}>
               📅 내 캘린더에 추가
             </button>
           )}
@@ -59,7 +70,7 @@ export default function App() {
       </header>
 
       <main>
-        <TeamChips team={team} onChange={setTeam} />
+        <TeamChips teams={teams} onToggle={toggleTeam} onClear={() => setTeams([])} />
 
         <div className="bar">
           <MonthNav month={month} onMove={goMonth} />
@@ -72,21 +83,21 @@ export default function App() {
         {view === "cal" ? (
           <div className="cal-wrap">
             <section>
-              <Calendar month={month} team={team} selected={selected} onSelect={setSelected} />
-              {team && (
+              <Calendar month={month} teams={teams} selected={selected} onSelect={setSelected} />
+              {teams.length > 0 && (
                 <div className="legend">
                   <span><b />홈 경기</span>
                   <span><b className="away" />원정 경기</span>
                 </div>
               )}
             </section>
-            <DayDetail dateKey={selected} team={team} />
+            <DayDetail dateKey={selected} teams={teams} />
           </div>
         ) : (
-          <MonthList month={month} team={team} />
+          <MonthList month={month} teams={teams} />
         )}
 
-        <Notice month={month} team={team} />
+        <Notice month={month} teams={teams} />
       </main>
     </div>
   );

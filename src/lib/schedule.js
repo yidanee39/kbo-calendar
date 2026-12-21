@@ -1,4 +1,5 @@
 import games from "../data/games.json";
+import { TEAM_BY_ID, byReading } from "../data/teams.js";
 
 export const YEAR = 2027;
 export const MONTHS = [3, 4, 5, 6, 7, 8, 9, 10];
@@ -29,29 +30,35 @@ export const GAMES_BY_DATE = (() => {
     if (!map.has(g.d)) map.set(g.d, []);
     map.get(g.d).push(g);
   }
-  for (const list of map.values()) list.sort((x, y) => x.t.localeCompare(y.t));
+  // by start time, then 가나다 order of the home team for games at the same time
+  for (const list of map.values())
+    list.sort((x, y) => x.t.localeCompare(y.t) || byReading(TEAM_BY_ID[x.h], TEAM_BY_ID[y.h]));
   return map;
 })();
 
 export const DATE_KEYS = [...GAMES_BY_DATE.keys()].sort();
 
-export const involves = (g, team) => g.a === team || g.h === team;
+// `teams` is an array of selected team ids; an empty array means 전체 (all teams).
+export const involves = (g, teams) => teams.includes(g.a) || teams.includes(g.h);
 
-export function gamesOn(key, team) {
+export function gamesOn(key, teams) {
   const list = GAMES_BY_DATE.get(key) ?? [];
-  return team ? list.filter((g) => involves(g, team)) : list;
+  return teams.length ? list.filter((g) => involves(g, teams)) : list;
 }
 
-export function gamesOfTeam(team) {
-  return team ? games.filter((g) => involves(g, team)) : games;
+export function gamesOfTeams(teams) {
+  return teams.length ? games.filter((g) => involves(g, teams)) : games;
 }
+
+// The selected team a game is shown for: the home team if it is selected, else the away team.
+export const focusTeam = (g, teams) => (teams.includes(g.h) ? g.h : g.a);
 
 export const monthHasGames = (m) => DATE_KEYS.some((k) => monthOf(k) === m);
 
-export function defaultDay(month, team) {
+export function defaultDay(month, teams) {
   const today = todayKey();
   if (today.startsWith(String(YEAR)) && monthOf(today) === month) return today;
-  return DATE_KEYS.find((k) => monthOf(k) === month && gamesOn(k, team).length) ?? null;
+  return DATE_KEYS.find((k) => monthOf(k) === month && gamesOn(k, teams).length) ?? null;
 }
 
 export function initialMonth() {

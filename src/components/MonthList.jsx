@@ -1,9 +1,9 @@
 import { DATE_KEYS, formatDate, gamesOn, monthOf } from "../lib/schedule.js";
 import GameRow from "./GameRow.jsx";
 
-export default function MonthList({ month, team }) {
+export default function MonthList({ month, teams }) {
   const days = DATE_KEYS.filter((k) => monthOf(k) === month)
-    .map((k) => ({ key: k, list: gamesOn(k, team) }))
+    .map((k) => ({ key: k, list: gamesOn(k, teams) }))
     .filter((d) => d.list.length);
 
   if (!days.length) {
@@ -23,7 +23,7 @@ export default function MonthList({ month, team }) {
             <h3 className={weekday === 0 ? "sun" : weekday === 6 ? "sat" : ""}>{text}</h3>
             <ul className="games">
               {list.map((g) => (
-                <GameRow key={g.a + g.h} game={g} team={team} />
+                <GameRow key={g.a + g.h} game={g} teams={teams} />
               ))}
             </ul>
           </div>
