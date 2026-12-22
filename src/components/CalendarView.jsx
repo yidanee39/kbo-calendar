@@ -46,8 +46,12 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
     document.documentElement.style.setProperty("--team", draft.length === 1 ? TEAM_BY_ID[draft[0]].color : DEFAULT_COLOR);
   }, [draft]);
 
+  // 전체가 켜진 상태에서 한 구단을 누르면 그 구단만 골라요(하나만 빠지지 않게).
   const toggleTeam = (id) =>
-    setDraft((cur) => sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]));
+    setDraft((cur) => {
+      if (cur.length === ALL_TEAM_IDS.length) return [id];
+      return sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]);
+    });
   const toggleAll = () => setDraft((cur) => (cur.length === ALL_TEAM_IDS.length ? [] : [...ALL_TEAM_IDS]));
 
   const save = async () => {
