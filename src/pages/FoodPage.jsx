@@ -95,7 +95,7 @@ export default function FoodPage({ onTitle }) {
 
       {sharing && result && (
         <Modal title="결과 저장·공유" onClose={closeShare}>
-          <ShareImage data={{ foods: list, angle: angle % 360, result }} draw={drawFood} name={`야구달력_오늘뭐먹지_${result.replace(/[^\p{L}\p{N}]/gu, "_")}.png`} alt={`오늘 뭐 먹지 결과: ${result}`} />
+          <ShareImage data={{ foods: list, angle: angle % 360, result }} draw={drawFood} name={`직관갈래_오늘뭐먹지_${result.replace(/[^\p{L}\p{N}]/gu, "_")}.png`} alt={`오늘 뭐 먹지 결과: ${result}`} />
         </Modal>
       )}
 
