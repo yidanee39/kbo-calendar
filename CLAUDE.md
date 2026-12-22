@@ -42,7 +42,7 @@ npm run build   # dist/
 - 구단 목록은 한글로 읽은 가나다 순서로 정렬해요(`src/data/teams.js`의 `reading` 필드). 이 정렬 기준은 화면에 보이지 않게 해요.
 - 경기 식별자 `game_key`는 `날짜-원정-홈` 형식이에요. 예: `2027-03-20-한화-LG`
 - 일정 변경(취소·이동·추가)은 사이트 코드가 아니라 `yidanee39/kbo-calendar-data`의 `changes.json`에 있어요. 경기 결과는 같은 저장소의 `results.json`이에요. 관리 페이지 `/kbo-calendar/admin`이 둘 다 고쳐요(DESIGN 10장). `game_key`는 원래 편성 기준으로 고정이에요.
-- `src/data/games.json`의 출처는 KBO 공식 일정(2026-12-18 발표)이에요. 지금은 8월 29일까지 675경기만 있어요. 형식: `{"d","t","a"(원정),"h"(홈),"s"(구장)}`
+- `src/data/games.json`의 출처는 KBO 공식 일정(2026-12-18 발표)이에요. 지금은 8월 29일까지 675경기만 있어요. 형식: `{"d","t","a"(원정),"h"(홈),"s"(구장)}` 시범경기는 `src/data/preseason.json`에 같은 형식으로 넣고(지금은 비어 있음), 개막일보다 빠른 날짜로 구분해요(DESIGN 8장).
 - 화면 변경 요청은 Figma 프레임 링크로 받을 수 있어요. 화면: https://www.figma.com/design/00GoISwR9nZ59XCaogCIBh
 
 ## 서버 연결

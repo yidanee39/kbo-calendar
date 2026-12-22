@@ -44,7 +44,7 @@ npm run build    # dist/
 
 ## 일정 데이터
 
-기본 일정은 `src/data/games.json`이에요. KBO가 2026년 12월 18일에 발표한 675경기(3월 20일~8월 29일)가 들어 있고, 남은 45경기는 시즌 중에 편성돼요.
+기본 일정은 `src/data/games.json`이에요. KBO가 2026년 12월 18일에 발표한 675경기(3월 20일~8월 29일)가 들어 있고, 남은 45경기는 시즌 중에 편성돼요. 시범경기는 일정이 발표되면 `src/data/preseason.json`에 같은 형식으로 넣어요.
 
 ```json
 {"d":"2027-03-20","t":"14:00","a":"한화","h":"LG","s":"잠실"}
@@ -93,7 +93,7 @@ src/
     GroupCode.jsx           그룹코드와 복사 버튼
     Footer.jsx              화면 모드, 문의하기
   data/
-    games.json, teams.js, moods.js
+    games.json, preseason.json(시범경기), teams.js, moods.js
   lib/
     schedule.js             일정 계산, 일정 변경 반영, 더블헤더
     changes.js, results.js  일정 변경, 경기 결과 받기·검사, 직관 승률

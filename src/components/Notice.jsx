@@ -1,5 +1,5 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { GAMES_PER_TEAM, TOTAL_GAMES, gamesOfTeams, monthHasGames } from "../lib/schedule.js";
+import { GAMES_PER_TEAM, TOTAL_GAMES, OPENING_DAY, formatDate, gamesOfTeams, monthHasGames, monthHasPreseason } from "../lib/schedule.js";
 
 export default function Notice({ month, teams }) {
   const count = gamesOfTeams(teams).length;
@@ -9,6 +9,7 @@ export default function Notice({ month, teams }) {
   return (
     <p className="notice">
       {!monthHasGames(month) && `${month}월 경기는 아직 편성되지 않았어요. `}
+      {monthHasPreseason(month) && `${formatDate(OPENING_DAY).text} 개막 전 경기는 시범경기예요. 아래 경기 수에는 들어 있지 않아요. `}
       {teams?.length === 1
         ? `${TEAM_BY_ID[teams[0]].name}: 지금까지 편성된 ${count}경기 (팀당 총 ${GAMES_PER_TEAM}경기). `
         : teams?.length > 1

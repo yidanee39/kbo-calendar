@@ -1,6 +1,6 @@
 import MessagePage from "./MessagePage.jsx";
 import { MOODS, moodEmoji } from "../data/moods.js";
-import { byRecent, GAME_BY_KEY, formatDate } from "../lib/schedule.js";
+import { byRecent, GAME_BY_KEY, formatDate, isPreseason } from "../lib/schedule.js";
 import { BACKEND_READY } from "../lib/supabase.js";
 import { outcomeFor, resultOf, stadiumRecord } from "../lib/results.js";
 import { Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
@@ -44,7 +44,7 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
         <div className="stat">
           <b>{record.rate}%</b>
           <span>
-            직관 승률 · {record.win}승 {record.draw}무 {record.lose}패
+            직관 승률 · {record.win}승 {record.draw}무 {record.lose}패{record.preOut > 0 && " (시범 제외)"}
           </span>
         </div>
         <div className="mood-counts">
@@ -72,7 +72,7 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
                     <span className="emoji">{moodEmoji(d.mood)}</span>
                     <span className="diary-main">
                       <span className="diary-head">
-                        {formatDate(d.date).text} · {game ? `${game.a} ${score ? `${score.a}:${score.h}` : "vs"} ${game.h}${game.dh ? ` DH${game.dh}` : ""}` : d.game_key}
+                        {formatDate(d.date).text} · {game ? `${game.a} ${score ? `${score.a}:${score.h}` : "vs"} ${game.h}${game.dh ? ` DH${game.dh}` : ""}${isPreseason(game) ? " (시범)" : ""}` : d.game_key}
                         {d.watched === "stadium" && <em> 직관{outcome && ` ${outcome}`}</em>}
                       </span>
                       {d.content && <span className="diary-snippet">{d.content}</span>}
