@@ -13,8 +13,28 @@ npm run build   # dist/
 
 ## 브랜치와 배포
 
-- 작업은 `develop`에서 해요. `main`으로의 머지와 push는 사용자가 요청할 때만 해요.
-- `main`에 push하면 `.github/workflows/deploy.yml`이 Pages에 자동 배포해요.
+- 작업은 `develop`에서 해요. Claude는 `develop`까지만 push해요.
+- `main`에는 **사용자가 직접** GitHub PR(`develop` → `main`)로 머지해요. "Create a merge commit"으로 하고, `develop`은 지우지 않아요.
+- `main`에 머지되면 `.github/workflows/deploy.yml`이 Pages에 자동 배포해요.
+
+## 커밋과 PR
+
+제목은 `머리말: 무엇을 바꿨는지`로 써요. 한국어로, 50자 안팎, 마침표 없이.
+
+| 머리말 | 언제 | 예 |
+| --- | --- | --- |
+| `feat` | 새 기능, 동작 바꾸기 | `feat: 멤버 별명 바꾸기` |
+| `fix` | 버그 고치기 | `fix: 로그아웃해도 구단 선택이 남는 문제` |
+| `design` | 동작은 그대로, 모양·문구만 | `design: 로그인 안내 문구 줄이기` |
+| `docs` | 문서만 | `docs: 커밋 규칙 추가` |
+| `refactor` | 동작은 그대로, 코드 정리 | `refactor: 기록 창 코드 나누기` |
+| `chore` | 설정, 패키지, 배포 | `chore: Vite 업데이트` |
+
+- 한 커밋에는 한 가지만 담아요. 섞였으면 가장 중요한 것의 머리말을 써요.
+- 제목으로 부족할 때만 한 줄 띄우고 본문에 **이유**를 써요.
+- DB 스크립트가 있으면 본문에 `DB: 007_nickname.sql 실행 필요`처럼 적어요.
+- PR 제목도 같은 형식이에요. 여러 가지가 섞이면 대표 하나로 쓰고, 내용은 `.github/pull_request_template.md`를 채워요.
+- 이 규칙을 만들기 전 커밋은 고치지 않아요.
 
 ## 규칙
 
