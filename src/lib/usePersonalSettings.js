@@ -1,131 +1,148 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { readLocal, writeLocal } from "./storage.js";
-import { isDefaultSettings, normalizeSettings } from "./settings.js";
+import { readLocal, removeLocal, writeLocal } from "./storage.js";
+import { DEFAULT_SETTINGS, isDefaultSettings, normalizeSettings } from "./settings.js";
 import { fetchUserSettings, saveUserSettings } from "./api.js";
 
-const readDevice = () => normalizeSettings({ teams: readLocal("teams"), view: readLocal("view") });
-
-// 바뀐 키만 써요. 보기만 바꿨는데 구단까지 "저장됨"이 되지 않게 하려는 거예요.
+const KEYS = ["teams", "view"];
+// 이 기기에 저장된 키만 담은 객체. 저장한 적이 없는 키는 빠져요.
+const readDeviceRaw = () =>
+  Object.fromEntries(KEYS.map((k) => [k, readLocal(k)]).filter(([, v]) => v !== undefined));
 const writeDevice = (patch) => Object.entries(patch).forEach(([k, v]) => writeLocal(k, v));
-const deviceHasTeams = () => readLocal("teams") !== undefined;
+const clearDevice = () => KEYS.forEach((k) => removeLocal(k));
 
-const dismissKey = (userId) => `sync-dismissed:${userId}`;
+const fromDevice = (userId) => {
+  const raw = readDeviceRaw();
+  return { userId, settings: normalizeSettings(raw), teamsSaved: "teams" in raw };
+};
 
-// 개인 모드(/kbo-calendar/)의 구단·보기 설정. docs/DESIGN.md 5장 "개인 모드 첫 접속 흐름"
+const LOAD_TIMEOUT = 8000; // 서버가 멈춰 있어도 달력은 보여 줘요
+const withTimeout = (promise) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), LOAD_TIMEOUT))]);
+
+const SAVE_ERROR = "계정에 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.";
+
+// 개인 모드(/kbo-calendar/)의 구단·보기 설정. docs/DESIGN.md 5장 "개인 설정이 저장되는 곳"
 //
-// source
-//   "device"  : 기기(localStorage)에 저장. 비로그인이거나, 로그인했지만 계정에 저장하지 않은 경우
-//   "account" : 계정(DB user_settings)에 저장. 이때는 localStorage에 쓰지 않아요
-// prompt : "내 계정에 저장할까요?" 알럿을 띄울지
-// banner : 아니요를 누른 뒤 칩 아래 안내 줄을 보여 줄지
+// 로그인 중에는 계정(DB user_settings)에만, 로그아웃 중에는 기기(localStorage)에만 저장해요.
+// 기기 설정은 로그인할 때 "옮기기"를 고르면 계정으로 옮기고 기기에서는 지워요.
 export function usePersonalSettings({ user, checking }) {
-  const [settings, setSettings] = useState(readDevice);
-  const [source, setSource] = useState("device");
-  const [prompt, setPrompt] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [error, setError] = useState(null);
-  // 구단 선택을 [저장]한 적이 있는지. 있으면 칩 줄을 접은 채로 시작해요.
-  const [teamsSaved, setTeamsSaved] = useState(deviceHasTeams);
   const userId = user?.id ?? null;
-  const sourceRef = useRef(source);
-  sourceRef.current = source;
+  // userId: 이 값이 누구 것인지(null이면 기기). 지금 로그인 상태와 다르면 아직 불러오는 중이에요.
+  const [state, setState] = useState(() => fromDevice(null));
+  const [prompt, setPrompt] = useState(null); // 옮길지 물어볼 기기 설정, 없으면 null
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
 
-  // 로그인 상태가 정해지면 어디서 값을 가져올지 정해요.
   useEffect(() => {
     if (checking) return undefined;
     setError(null);
-
-    // 로그인 안 됨 (또는 로그아웃): 기기 값으로
+    setPrompt(null);
     if (!userId) {
-      setSource("device");
-      setPrompt(false);
-      setSettings(readDevice());
-      setTeamsSaved(deviceHasTeams());
+      setState(fromDevice(null));
       return undefined;
     }
 
     let alive = true;
-    const device = readDevice();
-    fetchUserSettings(userId)
+    withTimeout(fetchUserSettings(userId))
       .then((saved) => {
         if (!alive) return;
-        if (saved) {
-          // DB에 값 있음 → DB 값으로 표시
-          setSource("account");
-          setSettings(saved);
-          setTeamsSaved(true);
-          setPrompt(false);
-          return;
-        }
-        // DB에 값 없음 → 기기 값
-        setSource("device");
-        setSettings(device);
-        const wasDismissed = readLocal(dismissKey(userId)) === true;
-        setDismissed(wasDismissed);
-        setPrompt(!isDefaultSettings(device) && !wasDismissed);
+        // 계정에 설정이 있으면 묻지 않고 그 값을 써요. 비어 있으면 초기 상태에서 시작해요.
+        setState({ userId, settings: normalizeSettings(saved), teamsSaved: !!saved && "teams" in saved });
+        if (saved) return;
+        const device = normalizeSettings(readDeviceRaw());
+        if (!isDefaultSettings(device)) setPrompt(device);
       })
       .catch(() => {
-        // 서버가 멈췄거나 응답이 없으면 기기 값으로 계속 써요.
         if (!alive) return;
-        setSource("device");
-        setSettings(device);
-        setPrompt(false);
+        setState(fromDevice(userId));
+        setError("계정 설정을 불러오지 못해서 이 기기의 설정을 보여 주고 있어요.");
       });
     return () => {
       alive = false;
     };
   }, [userId, checking]);
 
-  const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  const viewRef = useRef(state);
+  viewRef.current = state;
 
   // patch: { teams } 또는 { view }. 구단은 [저장]을 누를 때, 보기는 바꿀 때 바로 불려요.
+  // 바뀐 키만 저장해요. 보기만 바꿨는데 구단까지 "저장됨"이 되지 않게 하려는 거예요.
   const update = useCallback(
-    (patch) => {
-      const next = normalizeSettings({ ...settingsRef.current, ...patch });
+    async (patch) => {
+      const next = normalizeSettings({ ...viewRef.current.settings, ...patch });
       const changed = Object.fromEntries(Object.keys(patch).map((k) => [k, next[k]]));
-      settingsRef.current = next;
-      setSettings(next);
-      if ("teams" in patch) setTeamsSaved(true);
-      if (sourceRef.current === "account" && userId) {
-        saveUserSettings(userId, changed).catch(() => setError("계정에 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요."));
-      } else {
+      const apply = () =>
+        setState((cur) =>
+          cur.userId !== userId
+            ? cur // 저장하는 사이에 로그아웃했으면 화면에 남기지 않아요
+            : {
+                userId,
+                settings: { ...cur.settings, ...changed },
+                teamsSaved: cur.teamsSaved || "teams" in patch,
+              }
+        );
+      if (!userId) {
         writeDevice(changed);
+        apply();
+        return;
+      }
+      const wait = "teams" in patch; // 구단은 저장이 끝나야 칩 줄을 접어요
+      if (!wait) apply();
+      try {
+        await saveUserSettings(userId, changed);
+        setError(null);
+        if (wait) apply();
+      } catch (err) {
+        setError(SAVE_ERROR);
+        if (wait) throw err;
       }
     },
     [userId]
   );
 
-  // 알럿의 "예" 또는 안내 줄의 [내 계정에 저장]
-  const saveToAccount = useCallback(async () => {
-    if (!userId) return;
+  // "옮기기": 계정에 저장된 것을 확인한 뒤에만 기기에서 지워요.
+  const moveToAccount = useCallback(async () => {
+    setBusy(true);
     try {
-      await saveUserSettings(userId, settings);
-      setSource("account");
-      setPrompt(false);
+      const raw = readDeviceRaw();
+      const settings = normalizeSettings(raw);
+      await saveUserSettings(userId, Object.fromEntries(Object.keys(raw).map((k) => [k, settings[k]])));
+      clearDevice();
+      setState({ userId, settings, teamsSaved: "teams" in raw });
+      setPrompt(null);
       setError(null);
     } catch {
-      setError("계정에 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.");
+      setError(SAVE_ERROR);
+    } finally {
+      setBusy(false);
     }
-  }, [userId, settings]);
+  }, [userId]);
 
-  // 알럿의 "아니요": 다시 묻지 않고 안내 줄만 남겨요.
-  const declinePrompt = useCallback(() => {
-    if (userId) writeLocal(dismissKey(userId), true);
-    setDismissed(true);
-    setPrompt(false);
+  // "새로 시작": 기기 설정은 그대로 두고(로그아웃하면 다시 보여요) 계정은 초기 상태로 시작해요.
+  // 보기 하나를 저장해 두면 계정이 비어 있지 않아서 다음 로그인 때 다시 묻지 않아요.
+  const startFresh = useCallback(async () => {
+    setBusy(true);
+    try {
+      await saveUserSettings(userId, { view: DEFAULT_SETTINGS.view });
+      setPrompt(null);
+      setError(null);
+    } catch {
+      setError(SAVE_ERROR);
+    } finally {
+      setBusy(false);
+    }
   }, [userId]);
 
   return {
-    settings,
-    teamsSaved,
-    ready: !checking,
-    source,
+    settings: state.settings,
+    teamsSaved: state.teamsSaved,
+    ready: !checking && state.userId === userId,
+    owner: state.userId ?? "device",
     update,
     prompt,
-    banner: !!userId && source === "device" && !prompt && dismissed && !isDefaultSettings(settings),
-    saveToAccount,
-    declinePrompt,
+    busy,
+    moveToAccount,
+    startFresh,
     error,
   };
 }

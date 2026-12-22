@@ -1,7 +1,6 @@
 // 서버(Supabase) 호출을 모아 둔 곳. 함수 이름은 supabase/migrations/001_init.sql의 DB 함수와 같아요.
 // 서버가 꺼져 있으면(BACKEND_READY = false) 모든 호출이 NotReadyError를 던져요.
 import { getSupabase } from "./supabase.js";
-import { normalizeSettings } from "./settings.js";
 
 export class NotReadyError extends Error {
   constructor() {
@@ -47,13 +46,13 @@ async function rpc(name, params) {
 }
 
 // ── 개인 설정 (user_settings) ──────────────────────────────────
-// 저장된 값이 하나도 없으면 null
+// 저장된 키만 담은 객체. 저장된 값이 하나도 없으면 null
 export async function fetchUserSettings(userId) {
   const sb = await client();
   const { data, error } = await sb.from("user_settings").select("key, value").eq("user_id", userId);
   if (error) throw error;
   if (!data?.length) return null;
-  return normalizeSettings(Object.fromEntries(data.map((r) => [r.key, r.value])));
+  return Object.fromEntries(data.map((r) => [r.key, r.value]));
 }
 
 export async function saveUserSettings(userId, settings) {
