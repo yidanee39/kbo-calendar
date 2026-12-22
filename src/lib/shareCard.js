@@ -1,7 +1,7 @@
 // 직관 카드: 내 직관 기록을 이미지 한 장으로 만들어요. docs/DESIGN.md 13장
 // 그림은 이 기기 안에서만 만들고 서버로 보내지 않아요.
 import { MOODS } from "../data/moods.js";
-import { DEFAULT_COLOR, TEAM_BY_ID } from "../data/teams.js";
+import { TEAM_BY_ID } from "../data/teams.js";
 import { stadiumRecord } from "./results.js";
 import { GAME_BY_KEY, YEAR, byRecent, monthOf } from "./schedule.js";
 
@@ -75,6 +75,7 @@ export function cardData(diaries, period, line = "") {
 
 const W = 1080;
 const H = 1350; // 인스타그램 세로 사진 비율(4:5)
+const NO_TEAM_COLOR = "#85878c"; // 응원한 팀이 없을 때의 배경. 특정 구단이 떠오르지 않는 회색
 
 // 두 색 섞기. 밝은 구단색에서도 흰 글자가 잘 보이게 어두운 색을 섞을 때 써요.
 function mix(hex, other, ratio) {
@@ -111,10 +112,11 @@ export function drawCard(canvas, data) {
     ctx.textAlign = align;
     ctx.fillText(s, x, y);
   };
-  const base = TEAM_BY_ID[data.team]?.color ?? DEFAULT_COLOR;
+  const base = TEAM_BY_ID[data.team]?.color ?? NO_TEAM_COLOR;
+  const shade = data.team ? "#0a1024" : "#1c1d20"; // 회색은 푸른빛이 돌지 않게 무채색으로 어둡게 해요
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, mix(base, "#0a1024", 0.2));
-  bg.addColorStop(1, mix(base, "#0a1024", 0.6));
+  bg.addColorStop(0, mix(base, shade, 0.2));
+  bg.addColorStop(1, mix(base, shade, 0.6));
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
