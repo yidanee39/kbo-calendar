@@ -42,7 +42,7 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
           <span>직관</span>
         </div>
         <div className="stat">
-          <b>{record.rate}%</b>
+          <b>{record.win + record.lose > 0 ? `${record.rate}%` : "–"}</b>
           <span>
             직관 승률 · {record.win}승 {record.draw}무 {record.lose}패{record.preOut > 0 && " (시범 제외)"}
           </span>

@@ -18,6 +18,15 @@
   --line: #262d3b; --brand: #0b1430; --sun: #f87171; --sat: #60a5fa;
   color-scheme: dark;
 }
+/* 다크 모드에서는 어두운 구단색(두산·롯데·KT 등)만 밝혀서 배경에 묻히지 않게 해요. 밝은 구단색은 그대로예요.
+   --fill: 흰 글자를 올리는 바탕, --dot: 점과 테두리, --name: 글자 */
+@supports (color: oklch(from red l c h)) {
+  :root[data-theme="dark"] :is(.chip, .chip .dot, .tg, .tn i, .team-summary i, .dots i, .legend b, .cell, .park em) {
+    --fill: oklch(from var(--team) max(l, .45) c h);
+    --dot: oklch(from var(--team) max(l, .62) c h);
+    --name: oklch(from var(--team) max(l, .74) c h);
+  }
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
@@ -67,7 +76,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 :root[data-theme="dark"] .bar-btn.primary { background: #2a3a6b; border-color: #2a3a6b; }
 .bar-btn:disabled { opacity: .5; }
 .team-summary { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; }
-.team-summary i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.team-summary i { background: var(--dot, var(--team)); width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
 .team-summary span { margin-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .teams { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 10px; }
 .chip {
@@ -76,8 +85,10 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   display: inline-flex; align-items: center; gap: 6px;
 }
 @media (max-width: 420px) { .chip, .teams .bar-btn { padding: 7px 11px; font-size: 13.5px; } }
-.chip .dot { width: 9px; height: 9px; border-radius: 50%; }
-.chip[aria-pressed="true"] { background: var(--team); border-color: var(--team); color: #fff; }
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--team)); }
+.chip[aria-pressed="true"] { background: var(--fill, var(--team)); border-color: var(--fill, var(--team)); color: #fff; }
+.chip[aria-pressed="true"] .dot { background: #fff; }
+.first-hint { margin: 2px 4px 8px; font-size: 14px; }
 
 .bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; gap: 8px; }
 .month-nav { display: flex; align-items: center; gap: 4px; }
@@ -110,23 +121,23 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .pre-legend { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
 .pre-legend i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background: color-mix(in srgb, #f2b84b 18%, transparent); }
 .cell.today .num { background: var(--accent); color: #fff; }
-.cell[aria-selected="true"] { background: color-mix(in srgb, var(--team) 10%, transparent); box-shadow: inset 0 0 0 2px var(--team); }
+.cell[aria-selected="true"] { background: color-mix(in srgb, var(--team) 10%, transparent); box-shadow: inset 0 0 0 2px var(--dot, var(--team)); }
 .cell .cnt { font-size: 11px; color: var(--muted); margin-top: auto; padding: 0 3px; }
 .cell .dots { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 3px; }
-.cell .dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+.cell .dots i { background: var(--dot, var(--team)); width: 6px; height: 6px; border-radius: 50%; display: block; }
 .tg {
   font-size: 11px; font-weight: 700; line-height: 1.15; border-radius: 6px; padding: 3px 4px;
-  color: #fff; background: var(--team); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #fff; background: var(--fill, var(--team)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   position: relative;
 }
-.tg.away { background: transparent; color: var(--team); box-shadow: inset 0 0 0 1.5px var(--team); }
+.tg.away { background: transparent; color: var(--team); box-shadow: inset 0 0 0 1.5px var(--dot, var(--team)); }
 .tg small { display: block; font-weight: 500; opacity: .85; font-size: 10px; }
 :root[data-theme="dark"] .tg.away { color: #fff; }
 
 .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); padding: 10px 2px 0; flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.legend b { width: 14px; height: 10px; border-radius: 3px; display: inline-block; background: var(--team); }
-.legend b.away { background: transparent; box-shadow: inset 0 0 0 1.5px var(--team); }
+.legend b { width: 14px; height: 10px; border-radius: 3px; display: inline-block; background: var(--fill, var(--team)); }
+.legend b.away { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dot, var(--team)); }
 
 .day-title { font-size: 15px; font-weight: 700; padding: 14px 16px 6px; display: flex; justify-content: space-between; align-items: baseline; }
 .day-title span { font-size: 12px; color: var(--muted); font-weight: 500; }
@@ -141,10 +152,10 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .match .vs { color: var(--muted); font-weight: 500; font-size: 12px; }
 .match .score { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.tn i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tn i { background: var(--dot, var(--team)); width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .tn.dim { opacity: .45; }
 .park { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
-.park em { font-style: normal; display: block; font-size: 11px; font-weight: 700; color: var(--team); }
+.park em { font-style: normal; display: block; font-size: 11px; font-weight: 700; color: var(--name, var(--team)); }
 .none { padding: 18px 16px 22px; color: var(--muted); font-size: 14px; }
 
 .list-day { padding: 0; }
@@ -154,6 +165,11 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 
 .notice { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 14px 4px 0; }
 .notice a { color: inherit; }
+.notice summary { list-style: none; cursor: pointer; padding: 10px 0; }
+.notice summary::-webkit-details-marker { display: none; }
+.notice summary::after { content: "더 보기"; margin-left: 6px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.notice[open] summary::after { content: "접기"; }
+.notice p { margin: 0; }
 .cal-wrap > * + * { margin-top: 12px; }
 @media (min-width: 760px) {
   .cal-wrap > * + * { margin-top: 0; }
@@ -276,6 +292,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   border: 1px solid var(--line); background: var(--card); border-radius: 12px;
   padding: 8px 2px 6px; display: grid; justify-items: center; gap: 2px;
 }
+:root[data-theme="dark"] :is(.pick-btn, .mood-btn)[aria-pressed="true"] { border-color: #7d90cc; box-shadow: inset 0 0 0 1px #7d90cc; background: #2a3a6b; }
 .mood-btn .emoji { font-size: 24px; line-height: 1.1; }
 .mood-name { font-size: 11.5px; color: var(--muted); }
 .form textarea {
@@ -505,3 +522,10 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 }
 .group-code-actions { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
 .group-delete { margin: 16px 0 0; text-align: center; }
+
+/* ── 누르는 영역 ─────────────────────────────── */
+/* 보이는 크기는 그대로 두고, 작은 버튼과 링크의 누르는 영역만 넓혀요 */
+.head-btn, .bar-btn, .icon-btn, .seg button, .link-btn, .info-line a, .row-record, .event-line, .event-add { position: relative; }
+:is(.head-btn, .bar-btn, .icon-btn, .seg button, .link-btn, .info-line a, .row-record, .event-line, .event-add)::after { content: ""; position: absolute; inset: -5px 0; }
+.link-btn::after, .info-line a::after { inset: -12px -4px -9px; }
+.seg button::after { inset: -7px 0; }

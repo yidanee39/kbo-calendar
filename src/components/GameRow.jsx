@@ -8,7 +8,7 @@ import { countOf, hasStarted, toKst, useEventContext } from "../lib/events.jsx";
 function TeamName({ id, dim }) {
   return (
     <span className={`tn${dim ? " dim" : ""}`}>
-      <i style={{ background: TEAM_BY_ID[id].color }} />
+      <i style={{ "--team": TEAM_BY_ID[id].color }} />
       {id}
     </span>
   );
@@ -86,7 +86,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
       </span>
       <span className="park">
         {filtered && (
-          <em style={{ color: TEAM_BY_ID[team].color }}>
+          <em style={{ "--team": TEAM_BY_ID[team].color }}>
             {both || teams.length > 1 ? `${team} ` : ""}
             {game.h === team ? "홈" : "원정"}
           </em>

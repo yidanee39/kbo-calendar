@@ -21,7 +21,7 @@ export default function TeamChips({ teams, onToggle, onToggleAll, children }) {
           onClick={() => onToggle(t.id)}
           title={t.name}
         >
-          <span className="dot" style={{ background: t.color }} />
+          <span className="dot" />
           {t.id}
         </button>
       ))}

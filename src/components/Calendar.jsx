@@ -91,7 +91,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
           <>
             <div className="dots">
               {active.map((g) => (
-                <i key={g.k} style={{ background: TEAM_BY_ID[g.h].color }} />
+                <i key={g.k} style={{ "--team": TEAM_BY_ID[g.h].color }} />
               ))}
             </div>
             <div className="cnt">

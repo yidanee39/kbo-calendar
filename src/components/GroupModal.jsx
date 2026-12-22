@@ -7,8 +7,8 @@ import { CODE_LENGTH, isValidCode, normalizeCode } from "../lib/groupCode.js";
 import { describeSettings } from "../lib/settings.js";
 import { navigate, pathFor } from "../lib/router.jsx";
 
-// [그룹 생성 / 그룹 연결]
-// 연결은 로그인 없이 돼요(보기 전용으로 들어감). 생성은 로그인이 필요하고, 그룹장인 그룹이 5개면 막아요.
+// [그룹 만들기 / 코드로 들어가기]
+// 들어가기는 로그인 없이 돼요(보기 전용으로 들어감). 만들기는 로그인이 필요하고, 그룹장인 그룹이 5개면 막아요.
 export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) {
   const [mode, setMode] = useState(null); // null | "create" | "join"
   const [code, setCode] = useState("");
@@ -134,8 +134,8 @@ export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) 
     <Modal title="그룹 연결" onClose={onClose}>
       <p className="modal-text">친구들과 같은 달력을 보고, 직관 모임을 함께 정할 수 있어요.</p>
       <div className="choice">
-        <button className="btn primary" onClick={startCreate}>그룹 생성</button>
-        <button className="btn" onClick={startJoin}>그룹 연결</button>
+        <button className="btn primary" onClick={startCreate}>그룹 만들기</button>
+        <button className="btn" onClick={startJoin}>코드로 들어가기</button>
       </div>
       <p className="modal-hint">그룹은 {MAX_GROUPS}개까지 만들 수 있고, 다른 그룹에 가입하는 건 제한이 없어요.</p>
     </Modal>

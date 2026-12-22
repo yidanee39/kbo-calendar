@@ -23,6 +23,7 @@ export default function HomePage({ personal, onShown }) {
         onChange={update}
         onSaveTeams={(teams) => update({ teams })}
         startCollapsed={teamsSaved}
+        firstVisit={!teamsSaved}
         onShown={onShown}
         aboveBar={error && !prompt && <p className="info-line warn">{error}</p>}
       />

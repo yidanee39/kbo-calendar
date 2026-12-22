@@ -24,11 +24,12 @@ let lastSeen = null;
 // onSaveTeams   : [저장]을 누를 때. 없으면 저장 버튼 없이 화면에서만 바뀌어요(그룹 보기 전용)
 // startCollapsed: 저장된 구단이 있으면 칩 줄을 접은 채로 시작
 // onShown       : 지금 화면에 보이는 값 { teams, view }를 알려 줘요. [저장]하지 않은 선택도 포함하고, 떠나면 null
+// firstVisit    : 구단을 저장한 적이 없으면 true. 칩 줄 위에 무엇을 하면 되는지 한 줄로 알려 줘요
 // aboveBar      : 칩 줄 아래에 끼워 넣을 내용 (안내 줄, 그룹 상태 등)
 //
 // 칩을 누르면 달력은 바로 바뀌고, [저장]을 눌러야 기억돼요. 저장하면 칩 줄이 요약 한 줄로 접히고
 // 버튼은 [변경]으로 바뀌어요.
-export default function CalendarView({ settings, onChange, onSaveTeams, startCollapsed = false, aboveBar, onShown }) {
+export default function CalendarView({ settings, onChange, onSaveTeams, startCollapsed = false, firstVisit = false, aboveBar, onShown }) {
   const { view } = settings;
   const savedKey = settings.teams.join(",");
   const [draft, setDraft] = useState(settings.teams);
@@ -103,6 +104,11 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
 
   return (
     <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {firstVisit && open && (
+        <p className="first-hint">
+          {teams?.length ? <>⚾ <b>저장</b>을 누르면 다음에도 이대로 보여요.</> : <>⚾ <b>응원하는 팀</b>을 눌러 보세요.</>}
+        </p>
+      )}
       {open ? (
         <TeamChips teams={draft} onToggle={toggleTeam} onToggleAll={toggleAll}>
           {onSaveTeams && (
@@ -115,7 +121,7 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
         <div className="team-bar collapsed">
           <p className="team-summary">
             {draft.length > 0 && draft.length < ALL_TEAM_IDS.length &&
-              draft.map((id) => <i key={id} style={{ background: TEAM_BY_ID[id].color }} />)}
+              draft.map((id) => <i key={id} style={{ "--team": TEAM_BY_ID[id].color }} />)}
             <span>{describeTeams(draft)}</span>
           </p>
           <button className="bar-btn" onClick={() => setOpen(true)}>
