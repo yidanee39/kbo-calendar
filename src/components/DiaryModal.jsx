@@ -40,6 +40,7 @@ export default function DiaryModal({ game, myTeams, existing, onSave, onDelete, 
       alert(`아래 항목을 입력해 주세요.\n\n${missing.map((m) => `· ${m}`).join("\n")}`);
       return;
     }
+    if (existing && !confirm("이 경기기록을 수정할까요?")) return; // 새로 쓸 때는 묻지 않아요
     setBusy(true);
     setError("");
     try {
