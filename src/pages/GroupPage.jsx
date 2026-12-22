@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import CalendarView from "../components/CalendarView.jsx";
 import NicknameModal from "../components/NicknameModal.jsx";
 import EventModal from "../components/EventModal.jsx";
@@ -18,8 +18,8 @@ export const LEVEL_NAMES = { 1: "그룹장", 2: "매니저", 3: "정회원", 4: 
 // - group.state 권한(1·2등급)이 있으면 [저장]으로 구단을, 보기 버튼으로 보기를 그룹에 저장해요.
 // - 없으면 저장 버튼 없이 화면에서만 잠깐 바뀌고(보기 전용), 새로고침하면 그룹 설정으로 돌아가요.
 // - 직관 모임은 EventContext로 달력과 경기 줄에 넘겨요. 멤버가 아니면 인원수만 있어요.
-export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown }) {
-  const { group, status, reload, state, can } = useGroup(code, user?.id);
+export default function GroupPage({ code, user, checking, onNeedLogin, onTitle, onShown }) {
+  const { group, name, status, reload, state, cached, can } = useGroup(code, user?.id, checking);
   const [localView, setLocalView] = useState(null); // 보기 전용일 때 화면에서만 바꾼 보기
   const [joining, setJoining] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -38,10 +38,11 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
     [group, isMember, canWriteEvent]
   );
 
-  useEffect(() => {
-    onTitle(group ? `${group.name || "그룹"} · ${group.code}` : `그룹 ${code}`);
+  // 화면이 그려지기 전에 제목도 함께 바꿔요(useEffect로 하면 한 박자 늦게 바뀌어 보여요).
+  useLayoutEffect(() => {
+    onTitle(`${name || "그룹"} · ${code}`);
     return () => onTitle(null);
-  }, [group, code, onTitle]);
+  }, [name, code, onTitle]);
 
   if (status === "notready") {
     return <MessagePage title="그룹 기능은 준비 중이에요">서버 연결이 끝나면 이 주소로 그룹 달력을 볼 수 있어요.</MessagePage>;
@@ -57,7 +58,17 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
     );
   }
 
-  const canEdit = can("group.state");
+  // 처음 들어온 그룹은 공유 구단도 내 등급도 몰라서, 틀린 달력을 먼저 보여 주지 않고 기다려요.
+  if (!group && !cached) {
+    return (
+      <main>
+        <p className="none" aria-live="polite">그룹 달력을 불러오는 중…</p>
+      </main>
+    );
+  }
+
+  // 아직 받는 중이면 지난번 권한으로 그려서 칩 줄이 펼쳐졌다 접히지 않게 해요. 실제 권한은 서버가 확인해요.
+  const canEdit = group ? can("group.state") : !!cached.edit && (checking || !!user);
   const settings = canEdit ? state : { ...state, view: localView ?? state.view };
   const me = group?.me;
 

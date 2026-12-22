@@ -61,7 +61,7 @@ export default function App() {
     setLogin(reason ?? "");
   }, []);
 
-  const pageProps = { user: auth.user, onNeedLogin: needLogin, onTitle: setTitle };
+  const pageProps = { user: auth.user, checking: auth.checking, onNeedLogin: needLogin, onTitle: setTitle };
 
   // 경기기록은 경기당 하나. 경기 줄의 [✏️]나 이모지, 모아 보기 항목을 누르면 열려요.
   const diaryContext = useMemo(() => {
