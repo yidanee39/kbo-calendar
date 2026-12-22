@@ -28,7 +28,11 @@ export default function GroupCode({ code }) {
         <button className="btn small" onClick={() => copy("code", code)}>{copied === "code" ? "복사했어요" : "코드 복사"}</button>
         <button className="btn small" onClick={() => copy("link", link)}>{copied === "link" ? "복사했어요" : "초대 링크 복사"}</button>
       </div>
-      <p className="modal-hint">코드나 링크를 받은 사람은 그룹 달력을 볼 수 있고, 가입은 승인해야 돼요.</p>
+      <p className="modal-hint">
+        <b>그룹코드를 아는 사람은 누구나 그룹 캘린더를 볼 수 있어요.</b>
+        <br />
+        그룹 가입은 승인을 받아야 해요.
+      </p>
     </section>
   );
 }
