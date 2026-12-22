@@ -27,13 +27,23 @@ function StatusBadge({ game }) {
 // canWrite: 아직 안 쓴 경기에 [✏️] 버튼을 보여 줄지(날짜 카드에서 로그인했을 때).
 // 써 둔 경기는 어디서든 이모지가 보이고, 누르면 고칠 수 있어요.
 // keepSlot: 같은 날 다른 줄에 버튼이 있으면, 없는 줄도 자리를 비워 구장 글자를 맞춰요.
-export default function GameRow({ game, teams, canWrite = false, keepSlot = false }) {
+// inlineMood: 이모지를 오른쪽 끝 대신 구단 이름 옆에 둬요(목록 보기). 구장 위치가 날마다 달라지지 않아요.
+export default function GameRow({ game, teams, canWrite = false, keepSlot = false, inlineMood = false }) {
   const { byGame, openForGame } = useDiaryContext();
   const mine = game.ghost ? null : byGame[game.k];
   const writable = canWrite && !game.ghost && game.status !== "cancelled";
   const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
+  const recordButton = (mine || writable) && (
+    <button
+      className={`row-record${mine ? " has" : ""}`}
+      onClick={() => openForGame(game)}
+      aria-label={`${game.a} vs ${game.h} ${mine ? "기록 보기" : "기록하기"}`}
+    >
+      {mine ? moodEmoji(mine.mood) : "✏️"}
+    </button>
+  );
   return (
     <li className={`game${game.status === "cancelled" || game.ghost ? " off" : ""}`}>
       <span className={`time${game.after ? " after" : ""}`}>{game.after ? "1차전 후" : game.t}</span>
@@ -42,6 +52,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
         <span className="vs">vs</span>
         <TeamName id={game.h} dim={filtered && !teams.includes(game.h)} />
         {game.dh && <span className="dh">DH{game.dh}</span>}
+        {inlineMood && recordButton}
         <StatusBadge game={game} />
       </span>
       <span className="park">
@@ -54,15 +65,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
         {game.s}
       </span>
       {!mine && !writable && keepSlot && <span className="row-record empty" />}
-      {(mine || writable) && (
-        <button
-          className={`row-record${mine ? " has" : ""}`}
-          onClick={() => openForGame(game)}
-          aria-label={`${game.a} vs ${game.h} ${mine ? "기록 보기" : "기록하기"}`}
-        >
-          {mine ? moodEmoji(mine.mood) : "✏️"}
-        </button>
-      )}
+      {!inlineMood && recordButton}
     </li>
   );
 }
