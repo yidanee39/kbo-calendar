@@ -93,7 +93,8 @@ export async function deleteDiary(userId, gameKey) {
 // 내가 들어간 그룹: [{ code, name, status: "approved" | "pending", level }]
 export const myGroups = async () => (await rpc("my_groups")) ?? [];
 // 회원 탈퇴. 로그인한 본인만 지울 수 있어요.
-export const deleteMyAccount = () => rpc("delete_my_account");
+// 카카오 연결까지 끊었으면 true. 끊지 못했어도 탈퇴는 끝난 거예요(006_kakao_unlink.sql).
+export const deleteMyAccount = async () => (await rpc("delete_my_account"))?.kakao_unlinked === true;
 
 // ── 그룹 ──────────────────────────────────────────────────────
 // 없는 그룹이면 null
