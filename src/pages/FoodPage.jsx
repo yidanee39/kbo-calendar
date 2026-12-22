@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MAX_FOOD_NAME, activeFoods, addFood, allFoods, normalizeFood, spinTo } from "../lib/food.js";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Modal from "../components/Modal.jsx";
+import ShareImage from "../components/ShareImage.jsx";
+import { MAX_FOOD_NAME, activeFoods, addFood, allFoods, normalizeFood, spinTo, toneOf } from "../lib/food.js";
+import { drawFood } from "../lib/foodImage.js";
 import { BASE, Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
 import { readLocal, writeLocal } from "../lib/storage.js";
 
@@ -14,6 +17,7 @@ export default function FoodPage({ onTitle }) {
   const [result, setResult] = useState(null);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
+  const [sharing, setSharing] = useState(false); // 결과 이미지 창
   const timer = useRef(null);
   const group = currentGroup(useRoute());
 
@@ -24,6 +28,7 @@ export default function FoodPage({ onTitle }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const list = activeFoods(food);
+  const closeShare = useCallback(() => setSharing(false), []);
 
   const change = (next) => {
     setFood(next);
@@ -83,7 +88,16 @@ export default function FoodPage({ onTitle }) {
             {result && !spinning ? "다시 돌리기" : "돌리기"}
           </button>
         </div>
+        {result && !spinning && (
+          <button className="link-btn food-share" onClick={() => setSharing(true)}>결과 저장·공유하기</button>
+        )}
       </section>
+
+      {sharing && result && (
+        <Modal title="결과 저장·공유" onClose={closeShare}>
+          <ShareImage data={{ foods: list, angle: angle % 360, result }} draw={drawFood} name={`야구달력_오늘뭐먹지_${result.replace(/[^\p{L}\p{N}]/gu, "_")}.png`} alt={`오늘 뭐 먹지 결과: ${result}`} />
+        </Modal>
+      )}
 
       <section className="card food-card">
         <h2 className="food-title">
@@ -124,8 +138,7 @@ const point = (deg, r) => {
 function Wheel({ foods, angle }) {
   const n = foods.length;
   const slice = 360 / Math.max(n, 1);
-  // 옆 칸과 색이 겹치지 않게 세 가지 색을 돌려 써요. 마지막 칸이 첫 칸과 같아지면 두 번째 색으로 바꿔요.
-  const tone = (i) => (n > 1 && i === n - 1 && i % 3 === 0 ? 1 : i % 3);
+  const tone = (i) => toneOf(i, n);
   return (
     <div className="wheel" aria-hidden="true">
       <svg viewBox="-104 -104 208 208">

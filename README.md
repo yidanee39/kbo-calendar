@@ -10,7 +10,7 @@
 
 - 구단을 하나 또는 여러 개 골라 달력·목록으로 보기. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸
 - 우천취소, 일정 이동, 더블헤더, 추가 편성, 경기 결과 확인
-- 🎲 오늘 뭐 먹지 룰렛 돌리기
+- 🎲 오늘 뭐 먹지 룰렛 돌리고 결과를 이미지로 저장하고 보내기
 - 그룹코드로 친구들의 그룹 달력 보기
 - 화면 모드(자동·밝게·어둡게) 고르기
 
@@ -89,6 +89,7 @@ src/
     DiaryModal.jsx          기록 창
     EventModal.jsx          직관 모임 창 (그룹)
     LoginModal.jsx, GroupModal.jsx, NicknameModal.jsx, WithdrawModal.jsx, Modal.jsx
+    ShareImage.jsx          이미지 미리 보기와 저장·보내기 (직관 카드, 룰렛)
     GroupCode.jsx           그룹코드와 복사 버튼
     Footer.jsx              화면 모드, 문의하기
   data/
@@ -104,6 +105,8 @@ src/
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
     pageSheet.js            터치 기기에서 창을 고정하지 않고 띄우기
     shareCard.js            직관 카드 계산과 그리기
+    foodImage.js            룰렛 결과 이미지 그리기
+    shareImage.js           이미지 공통 틀과 PNG 만들기
     food.js, router.jsx, theme.js
 scripts/fetch-results.mjs   경기 결과를 API에서 받기 (준비 중, 데이터 저장소의 Actions가 실행)
 supabase/migrations/        DB 스크립트 (번호순)

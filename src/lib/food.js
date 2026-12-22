@@ -29,6 +29,9 @@ export function addFood(food, input) {
   return { food: { ...food, added: [...food.added, name] } };
 }
 
+// i번째 칸의 색 번호. 옆 칸과 겹치지 않게 세 가지 색을 돌려 써요. 마지막 칸이 첫 칸과 같아지면 두 번째 색으로 바꿔요.
+export const toneOf = (i, n) => (n > 1 && i === n - 1 && i % 3 === 0 ? 1 : i % 3);
+
 // 12시 방향 화살표에 i번째 칸이 오도록 돌릴 각도. 지금 각도에서 늘 앞으로 여러 바퀴 돌아요.
 // at: 칸 안에서 멈출 위치(0~1). 가장자리에 걸리지 않게 0.2~0.8을 넣어요.
 export function spinTo(current, i, count, at = 0.5, turns = 5) {

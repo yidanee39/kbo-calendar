@@ -364,6 +364,8 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 
 /* ── 직관 카드 ─────────────────────────────── */
 .card-page { max-width: 480px; }
+.food-share { display: block; margin: 14px auto 0; }
+.modal .share-card { margin-top: 0; }
 .share-card { aspect-ratio: 4 / 5; margin: 14px 0; border-radius: 14px; overflow: hidden; background: var(--bg); }
 .share-card img { display: block; width: 100%; height: 100%; } /* 아이폰에서 길게 눌러 저장할 수 있게 canvas 대신 img로 보여 줘요 */
 .share-save { display: block; text-align: center; text-decoration: none; }
@@ -376,7 +378,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   font: inherit; font-size: 16px; width: 100%; color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
 }
-.card-page .form-error { margin: 0 0 10px; }
+.share-image .form-error { margin: 0 0 10px; }
 .card-page .food-card > .modal-hint { margin-top: 12px; }
 .card-link { flex-basis: 100%; text-align: center; text-decoration: none; }
 

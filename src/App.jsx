@@ -91,7 +91,7 @@ export default function App() {
       {route.name === "home" && <HomePage personal={personal} onShown={onShown} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} onShown={onShown} />}
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
-      {route.name === "card" && <CardPage {...pageProps} loaded={diaries.loaded} />}
+      {route.name === "card" && <CardPage {...pageProps} loaded={diaries.loaded} myTeams={personal.ready ? personal.settings.teams : []} />}
       {route.name === "food" && <FoodPage onTitle={setTitle} />}
       {route.name === "admin" && <AdminPage />}
       {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
