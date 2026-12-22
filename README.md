@@ -10,6 +10,7 @@
 
 - 구단을 하나 또는 여러 개 골라 달력·목록으로 보기. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸
 - 우천취소, 일정 이동, 더블헤더, 추가 편성, 경기 결과 확인
+- 🎲 오늘 뭐 먹지 룰렛 돌리기
 - 그룹코드로 친구들의 그룹 달력 보기
 - 화면 모드(자동·밝게·어둡게) 고르기
 
@@ -75,11 +76,12 @@ src/
     GroupPage.jsx           그룹 달력 (/{코드}), 가입 신청
     ManagePage.jsx          멤버 관리 (/{코드}/manage)
     DiaryPage.jsx           경기기록 모아 보기 (/record)
-    AdminPage.jsx           일정 변경 관리 (/admin)
+    FoodPage.jsx            오늘 뭐 먹지 룰렛 (/food)
+    AdminPage.jsx           일정 변경과 경기 결과 관리 (/admin)
     MessagePage.jsx         없는 그룹 등 안내
   components/
     Header.jsx              상단 바
-    AccountMenu.jsx         ☰ 메뉴
+    MainMenu.jsx            ☰ 메뉴
     CalendarView.jsx        구단 선택 + 달력/목록 (내 달력·그룹 공용)
     TeamChips.jsx, MonthNav.jsx, Calendar.jsx, MonthList.jsx, DayDetail.jsx, GameRow.jsx, Notice.jsx
     DiaryModal.jsx          기록 창
@@ -98,7 +100,7 @@ src/
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
     diaries.jsx, events.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
-    router.jsx, theme.js
+    food.js, router.jsx, theme.js
 scripts/fetch-results.mjs   경기 결과를 API에서 받기 (준비 중, 데이터 저장소의 Actions가 실행)
 supabase/migrations/        DB 스크립트 (번호순)
 public/                     아이콘, 링크 미리보기 이미지
