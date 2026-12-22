@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import CalendarView from "../components/CalendarView.jsx";
+import NicknameModal from "../components/NicknameModal.jsx";
 import Modal from "../components/Modal.jsx";
 import MessagePage from "./MessagePage.jsx";
 import { useGroup } from "../lib/useGroup.js";
@@ -17,6 +18,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
   const { group, status, reload, state, can } = useGroup(code, user?.id);
   const [localView, setLocalView] = useState(null); // 보기 전용일 때 화면에서만 바꾼 보기
   const [joining, setJoining] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
     <p className="info-line">불러오는 중…</p>
   ) : me?.status === "approved" ? (
     <p className="info-line">
-      {me.nickname} · {LEVEL_NAMES[me.level]}
+      {me.nickname} · {LEVEL_NAMES[me.level]} · <button className="link-btn" onClick={() => setRenaming(true)}>별명 바꾸기</button>
       {can("member.approve") && (
         <>
           {" · "}
@@ -95,6 +97,19 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
           </>
         }
       />
+      {renaming && me && (
+        <NicknameModal
+          code={code}
+          userId={user.id}
+          nickname={me.nickname}
+          isMe
+          onDone={() => {
+            setRenaming(false);
+            reload();
+          }}
+          onClose={() => setRenaming(false)}
+        />
+      )}
       {joining && <JoinModal code={code} onDone={() => { setJoining(false); reload(); }} onClose={() => setJoining(false)} />}
     </>
   );

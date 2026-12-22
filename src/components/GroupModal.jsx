@@ -101,7 +101,7 @@ export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) 
             내 별명
             <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={20} placeholder="그룹에서 보일 이름" />
           </label>
-          <p className="modal-hint">그룹의 처음 설정: <b>{describeSettings(getSettings())}</b><br />만든 뒤에 언제든 바꿀 수 있어요.</p>
+          <p className="modal-hint">그룹의 처음 설정: <b>{describeSettings(getSettings())}</b><br />구단과 보기, 내 별명은 나중에 바꿀 수 있지만 <b>그룹 이름은 바꿀 수 없어요.</b></p>
           {error && <p className="form-error">{error}</p>}
           <div className="modal-actions">
             <button type="button" className="btn ghost" onClick={() => setMode(null)}>뒤로</button>

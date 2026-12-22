@@ -43,16 +43,18 @@ localStorage는 브라우저마다 따로 있어서 다른 사람과 공유할 �
 | 다른 사람 참여 취소 | ❌ | ❌ | ❌ | ✅ | ✅ |
 | 가입 승인·거절, 자기보다 낮은 등급 내보내기 | ❌ | ❌ | ❌ | ✅ | ✅ |
 | 공유 구단·보기 변경 | ❌ | ❌ | ❌ | ✅ | ✅ |
-| 등급 변경, 그룹 이름 수정·삭제 | ❌ | ❌ | ❌ | ❌ | ✅ |
+| 본인 별명 변경 | ❌ | ✅ | ✅ | ✅ | ✅ |
+| 등급 변경, 다른 멤버 별명 변경, 그룹 삭제 | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 - 비로그인·미승인·3·4등급 사용자는 공유 구단·보기를 **조회만** 할 수 있어요. 칩을 눌러 화면을 잠깐 바꿔 볼 수는 있지만 [저장] 버튼이 없고, 새로고침하면 그룹 설정으로 돌아가요.
 - 권한 검사는 등급 숫자를 직접 비교하지 않고 `level_permissions` 표를 보는 `has_permission(group_code, permission)` 함수로 해요. 등급별 권한을 바꿀 때는 표의 행만 고치면 돼요.
 
 | permission | 1 | 2 | 3 | 4 |
 | --- | :-: | :-: | :-: | :-: |
-| `group.manage` (그룹 이름 수정·삭제) | ✅ | | | |
+| `group.manage` (그룹 삭제) | ✅ | | | |
 | `group.state` (공유 구단·보기 변경) | ✅ | ✅ | | |
 | `member.change_level` | ✅ | | | |
+| `member.rename` (다른 멤버 별명 변경) | ✅ | | | |
 | `member.approve` | ✅ | ✅ | | |
 | `member.remove` | ✅ | ✅ | | |
 | `event.write` | ✅ | ✅ | | |
@@ -100,7 +102,7 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 | 컬럼 | 타입 | 설명 |
 | --- | --- | --- |
 | code | varchar(8), PK | 그룹코드 (지금은 6자리, 4장) |
-| name | text, null 가능 | 그룹 이름 |
+| name | text, null 가능 | 그룹 이름. **만들 때만** 정하고 나중에 바꿀 수 없어요(`007_nickname.sql`) |
 
 - 그룹장은 group_members에서 1등급인 사람이에요(`owner_id` 컬럼 없음).
 - 한 사람이 만들 수 있는 그룹은 최대 5개예요.
@@ -139,7 +141,7 @@ DB 트리거가 채워요. 앱이 보낸 값은 무시해요. 시스템이 넣�
 | --- | --- | --- |
 | group_code | varchar(8), PK, FK → groups | |
 | user_id | uuid, PK, FK → profiles | |
-| nickname | text, 최대 20자 | 가입 신청 때 본인이 입력하는 그룹 안 별명 |
+| nickname | text, 최대 20자 | 가입 신청 때 본인이 입력하는 그룹 안 별명. 가입 후에는 본인(그룹 화면의 [별명 바꾸기])이나 그룹장(멤버 관리)이 바꿔요 |
 | status | text | `pending` / `approved` / `rejected` |
 | level | smallint, FK → member_levels, null 가능 | 승인 전 null, 승인 시 4 |
 
@@ -200,7 +202,7 @@ erDiagram
 ## 4. 보안
 
 - 모든 테이블에 RLS를 켜고 2장의 권한표를 DB에서 강제해요. 화면에서 버튼을 숨기는 것만으로는 막지 않아요.
-- 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`, `delete_my_account`.
+- 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `rename_member`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`, `delete_my_account`.
 - 비로그인 조회는 `get_group(code)` 함수로만 받아요. 코드를 모르면 그룹 목록을 훑어볼 수 없어요.
 - 그룹코드: **6자리**, 헷갈리는 글자(0, O, 1, I, L)를 뺀 대문자와 숫자 31종(`23456789ABCDEFGHJKMNPQRSTUVWXYZ`)으로 서버에서 만들어요(약 8.9억 가지). 겹치면 다시 만들고, 입력은 대소문자를 구분하지 않아요.
   - 자릿수는 `create_group` 안의 상수 하나예요. 컬럼은 `varchar(8)`이고 6~8자리를 모두 받아들이므로, 나중에 8자리로 바꿔도 기존 6자리 코드는 그대로 쓸 수 있어요.

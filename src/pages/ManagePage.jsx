@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import MessagePage from "./MessagePage.jsx";
+import NicknameModal from "../components/NicknameModal.jsx";
 import GroupCode from "../components/GroupCode.jsx";
 import { LEVEL_NAMES } from "./GroupPage.jsx";
 import { useGroup } from "../lib/useGroup.js";
 import {
-  changeLevel, decideJoin, deleteGroup, errorMessage, listMembers, removeMember, updateGroup,
+  changeLevel, decideJoin, deleteGroup, errorMessage, listMembers, removeMember,
 } from "../lib/api.js";
 import { BASE, Link, navigate, pathFor } from "../lib/router.jsx";
 
@@ -14,6 +15,7 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
   const { group, status, reload, can } = useGroup(code, user?.id);
   const [members, setMembers] = useState(null);
   const [error, setError] = useState("");
+  const [renaming, setRenaming] = useState(null); // 별명을 바꾸는 중인 멤버
 
   useEffect(() => {
     onTitle(group ? `${group.name || "그룹"} · 멤버 관리` : `그룹 ${code}`);
@@ -94,6 +96,7 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
           {approved.map((m) => {
             const isMe = m.user_id === user.id;
             const canChange = can("member.change_level") && !isMe && m.level !== 1;
+            const canRename = isMe || can("member.rename");
             const canRemove = can("member.remove") && !isMe && m.level > myLevel;
             return (
               <li key={m.user_id}>
@@ -101,6 +104,15 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
                   {m.nickname}
                   {isMe && <em> (나)</em>}
                 </span>
+                {canRename && (
+                  <button
+                    className="link-btn small"
+                    onClick={() => setRenaming(m)}
+                    aria-label={`${m.nickname} 별명 바꾸기`}
+                  >
+                    별명
+                  </button>
+                )}
                 {canChange ? (
                   <select
                     aria-label={`${m.nickname} 등급`}
@@ -126,24 +138,27 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
         </ul>
       </section>
 
-      {can("group.manage") && <GroupSettings code={code} name={group.name} onSaved={reload} onError={setError} />}
+      {can("group.manage") && <DeleteGroup code={code} onError={setError} />}
+
+      {renaming && (
+        <NicknameModal
+          code={code}
+          userId={renaming.user_id}
+          nickname={renaming.nickname}
+          isMe={renaming.user_id === user.id}
+          onDone={() => {
+            setRenaming(null);
+            act(async () => {});
+          }}
+          onClose={() => setRenaming(null)}
+        />
+      )}
     </main>
   );
 }
 
-function GroupSettings({ code, name, onSaved, onError }) {
-  const [value, setValue] = useState(name ?? "");
-
-  const save = async (e) => {
-    e.preventDefault();
-    try {
-      await updateGroup(code, value.trim());
-      onSaved();
-    } catch (err) {
-      onError(errorMessage(err));
-    }
-  };
-
+// 그룹 이름은 만든 뒤에 바꿀 수 없어서 삭제만 있어요.
+function DeleteGroup({ code, onError }) {
   const remove = async () => {
     if (!confirm("그룹을 삭제하면 멤버와 직관 일정이 모두 지워지고 되돌릴 수 없어요. 삭제할까요?")) return;
     try {
@@ -155,18 +170,8 @@ function GroupSettings({ code, name, onSaved, onError }) {
   };
 
   return (
-    <section className="card">
-      <h2 className="card-title">그룹 설정</h2>
-      <form className="form pad" onSubmit={save}>
-        <label>
-          그룹 이름
-          <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={30} />
-        </label>
-        <div className="modal-actions">
-          <button type="button" className="btn ghost danger" onClick={remove}>그룹 삭제</button>
-          <button className="btn primary">저장</button>
-        </div>
-      </form>
-    </section>
+    <p className="group-delete">
+      <button className="btn small ghost danger" onClick={remove}>그룹 삭제</button>
+    </p>
   );
 }
