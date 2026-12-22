@@ -30,8 +30,9 @@ export const pathFor = (route) =>
 
 const listeners = new Set();
 
-export function navigate(path, { replace = false } = {}) {
-  history[replace ? "replaceState" : "pushState"](null, "", path);
+// state: 새로고침해도 남는 이동 정보(history.state). 주소에는 안 보여요.
+export function navigate(path, { replace = false, state = null } = {}) {
+  history[replace ? "replaceState" : "pushState"](state, "", path);
   listeners.forEach((fn) => fn());
   window.scrollTo(0, 0);
 }
@@ -60,14 +61,14 @@ export function useRoute() {
 }
 
 // <a>처럼 보이지만 새로고침 없이 이동하는 링크
-export function Link({ to, children, ...rest }) {
+export function Link({ to, state, children, ...rest }) {
   return (
     <a
       href={to}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        navigate(to);
+        navigate(to, { state });
       }}
       {...rest}
     >
