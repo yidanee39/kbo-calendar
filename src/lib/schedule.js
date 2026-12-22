@@ -39,6 +39,10 @@ export let GAMES_BY_DATE = new Map();
 export let DATE_KEYS = [];
 export let GAME_BY_KEY = new Map();
 
+// 기록 최신순. 날짜가 같으면 늦게 시작한 경기, 더블헤더는 2차전이 먼저. 기록에는 { date, game }이 있어야 해요.
+const recentKey = ({ date, game }) => `${date} ${game?.after ? "99:99" : game?.t ?? ""} ${game?.dh ?? 0}`;
+export const byRecent = (a, b) => recentKey(b).localeCompare(recentKey(a)) || a.game_key.localeCompare(b.game_key);
+
 const isActive = (g) => !g.ghost && g.status !== "cancelled";
 
 function index(list) {

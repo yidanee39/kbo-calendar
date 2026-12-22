@@ -3,7 +3,7 @@
 import { MOODS } from "../data/moods.js";
 import { DEFAULT_COLOR, TEAM_BY_ID } from "../data/teams.js";
 import { stadiumRecord } from "./results.js";
-import { GAME_BY_KEY, YEAR, monthOf } from "./schedule.js";
+import { GAME_BY_KEY, YEAR, byRecent, monthOf } from "./schedule.js";
 
 export const ALL_SEASON = "all";
 export const MAX_LINE = 50; // 카드에 넣는 한 줄의 글자 수. 두 줄에 다 들어가는 길이
@@ -40,13 +40,13 @@ export const stadiumDiaries = (byGame) =>
       const game = GAME_BY_KEY.get(d.game_key);
       return { ...d, game, date: game?.d ?? d.game_date };
     })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.game_key.localeCompare(b.game_key));
+    .sort(byRecent);
 
 export const monthsOf = (diaries) => [...new Set(diaries.map((d) => monthOf(d.date)))].sort((a, b) => a - b);
 export const inPeriod = (diaries, period) => (period === ALL_SEASON ? diaries : diaries.filter((d) => monthOf(d.date) === period));
 export const periodName = (period) => (period === ALL_SEASON ? `${YEAR} 시즌` : `${YEAR}년 ${period}월`);
 
-// 가장 많이 나온 값과 횟수. 같으면 최근 것(목록이 최신순)
+// 가장 많이 나온 값과 횟수. 횟수가 같으면 더 최근 경기에 나온 것(목록이 최신순)
 function top(values) {
   const count = new Map();
   for (const v of values) if (v) count.set(v, (count.get(v) ?? 0) + 1);
