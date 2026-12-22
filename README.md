@@ -19,6 +19,7 @@
 - 고른 구단과 보기 방식을 계정에 저장해서 다른 기기에서도 똑같이 보기
 - 경기마다 기록 남기기: 기분 이모지, 직관·집관, 응원한 팀, 좌석, MVP, 내용. 나만 볼 수 있고 직관 승률도 계산해요
 - 그룹 만들기, 가입 신청과 승인, 멤버 등급과 별명
+- 직관 횟수와 승률을 이미지 카드로 만들어 저장하고 보내기
 - 그룹에서 경기마다 직관 모임을 만들고 참여하기
 
 이름·이메일·프로필 사진은 받지 않고, 카카오의 회원번호로만 회원을 구분해요.
@@ -76,6 +77,7 @@ src/
     GroupPage.jsx           그룹 달력 (/{코드}), 가입 신청
     ManagePage.jsx          멤버 관리 (/{코드}/manage)
     DiaryPage.jsx           경기기록 모아 보기 (/record)
+    CardPage.jsx            직관 카드 만들기 (/card)
     FoodPage.jsx            오늘 뭐 먹지 룰렛 (/food)
     AdminPage.jsx           일정 변경과 경기 결과 관리 (/admin)
     MessagePage.jsx         없는 그룹 등 안내
@@ -100,6 +102,7 @@ src/
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
     diaries.jsx, events.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
+    shareCard.js            직관 카드 계산과 그리기
     food.js, router.jsx, theme.js
 scripts/fetch-results.mjs   경기 결과를 API에서 받기 (준비 중, 데이터 저장소의 Actions가 실행)
 supabase/migrations/        DB 스크립트 (번호순)

@@ -3,7 +3,8 @@ import { myGroups } from "../lib/api.js";
 import { signOut } from "../lib/auth.js";
 import { BASE, Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
 
-// ☰ 메뉴. 내 달력과 오늘 뭐 먹지는 누구나, 내 그룹·로그아웃·회원 탈퇴는 로그인했을 때만 보여요.
+// ☰ 메뉴. 순서: 내 달력, 내 그룹 | 오늘 뭐 먹지, 직관 카드 | 로그아웃, 회원 탈퇴
+// 비로그인은 내 달력과 오늘 뭐 먹지만 보여요.
 export default function MainMenu({ user, onWithdraw }) {
   const [open, setOpen] = useState(false);
   const [groups, setGroups] = useState(null); // null: 불러오는 중, "error": 실패
@@ -65,9 +66,6 @@ export default function MainMenu({ user, onWithdraw }) {
             <Link to={BASE} className="menu-item" aria-current={route.name === "home" ? "page" : undefined}>
               내 달력
             </Link>
-            <Link to={pathFor({ name: "food" })} state={group ? { group } : null} className="menu-item" aria-current={route.name === "food" ? "page" : undefined}>
-              🎲 오늘 뭐 먹지
-            </Link>
             {user && <p className="menu-label">내 그룹</p>}
             {user && groups === null && <p className="menu-empty">불러오는 중…</p>}
             {user && groups === "error" && <p className="menu-empty">그룹을 불러오지 못했어요.</p>}
@@ -84,6 +82,15 @@ export default function MainMenu({ user, onWithdraw }) {
                   {g.status === "pending" && <small>승인 대기</small>}
                 </Link>
               ))}
+            <hr />
+            <Link to={pathFor({ name: "food" })} state={group ? { group } : null} className="menu-item" aria-current={route.name === "food" ? "page" : undefined}>
+              🎲 오늘 뭐 먹지
+            </Link>
+            {user && (
+              <Link to={pathFor({ name: "card" })} state={group ? { group } : null} className="menu-item" aria-current={route.name === "card" ? "page" : undefined}>
+                📸 직관 카드 만들기
+              </Link>
+            )}
           </div>
           {user && (
             <>

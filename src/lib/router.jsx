@@ -7,6 +7,7 @@ export const BASE = import.meta.env.BASE_URL || "/";
 // /kbo-calendar/              → { name: "home" }
 // /kbo-calendar/record        → { name: "diary" } (경기기록 모아 보기)
 // /kbo-calendar/food          → { name: "food" } (오늘 뭐 먹지 룰렛)
+// /kbo-calendar/card          → { name: "card" } (직관 카드 만들기)
 // /kbo-calendar/admin         → { name: "admin" } (일정 변경·경기 결과 관리, 링크 없음)
 // /kbo-calendar/{코드}        → { name: "group", code }
 // /kbo-calendar/{코드}/manage → { name: "manage", code }
@@ -17,6 +18,7 @@ export function parseRoute(pathname) {
   if (parts.length === 0 || (parts.length === 1 && parts[0] === "index.html")) return { name: "home" };
   if (parts.length === 1 && parts[0] === "record") return { name: "diary" };
   if (parts.length === 1 && parts[0] === "food") return { name: "food" };
+  if (parts.length === 1 && parts[0] === "card") return { name: "card" };
   if (parts.length === 1 && parts[0] === "admin") return { name: "admin" };
   const code = normalizeCode(parts[0]);
   if (!isValidCode(code)) return { name: "notfound" };
@@ -28,13 +30,13 @@ export function parseRoute(pathname) {
 export const pathFor = (route) =>
   route.name === "diary"
     ? `${BASE}record`
-    : route.name === "food"
-    ? `${BASE}food`
+    : route.name === "food" || route.name === "card"
+    ? `${BASE}${route.name}`
     : route.name === "group" ? `${BASE}${route.code}` : route.name === "manage" ? `${BASE}${route.code}/manage` : BASE;
 
 const listeners = new Set();
 
-// state: 새로고침해도 남는 이동 정보(history.state). 주소에는 안 보여요. 내 기록이나 룰렛에서 돌아갈 그룹({ group })을 담아요.
+// state: 새로고침해도 남는 이동 정보(history.state). 주소에는 안 보여요. 내 기록·룰렛·직관 카드에서 돌아갈 그룹({ group })을 담아요.
 export function navigate(path, { replace = false, state = null } = {}) {
   history[replace ? "replaceState" : "pushState"](state, "", path);
   listeners.forEach((fn) => fn());
@@ -64,11 +66,11 @@ export function useRoute() {
   return route;
 }
 
-// 지금 보고 있거나, 내 기록·룰렛으로 오기 전에 보던 그룹의 코드. 없으면 null
+// 지금 보고 있거나, 내 기록·룰렛·직관 카드로 오기 전에 보던 그룹의 코드. 없으면 null
 export const currentGroup = (route) =>
   route.name === "group" || route.name === "manage"
     ? route.code
-    : route.name === "diary" || route.name === "food"
+    : ["diary", "food", "card"].includes(route.name)
     ? history.state?.group ?? null
     : null;
 
