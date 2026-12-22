@@ -5,7 +5,7 @@ import { TEAM_BY_ID } from "../data/teams.js";
 import { readLocal, writeLocal } from "./storage.js";
 
 export const DATA_REPO = { owner: "yidanee39", repo: "kbo-calendar-data", path: "changes.json", branch: "main" };
-const RAW_URL = `https://raw.githubusercontent.com/${DATA_REPO.owner}/${DATA_REPO.repo}/${DATA_REPO.branch}/${DATA_REPO.path}`;
+const RAW_BASE = `https://raw.githubusercontent.com/${DATA_REPO.owner}/${DATA_REPO.repo}/${DATA_REPO.branch}/`;
 
 // changes.json 형식
 // {
@@ -18,7 +18,7 @@ const RAW_URL = `https://raw.githubusercontent.com/${DATA_REPO.owner}/${DATA_REP
 //     { "status": "added", "d": "2027-09-20", "t": "18:30", "a": "KT", "h": "SSG", "s": "문학" }
 //   ]
 // }
-// key는 원래 편성의 "날짜-원정-홈". 연기돼도 key는 그대로라 일기·직관 일정이 끊기지 않아요.
+// key는 원래 편성의 "날짜-원정-홈". 연기돼도 key는 그대로라 일기·직관 모임이 끊기지 않아요.
 // 더블헤더: 같은 날 같은 팀끼리 두 경기면 2차전에 "g": 2를 붙여요.
 //   - 추가 편성 2차전은 key 끝에 "-2" (예: 2027-09-14-KIA-두산-2)
 //   - 이동해 온 경기는 key는 그대로, "g": 2로 2차전 표시
@@ -28,7 +28,7 @@ export const CANCEL_REASONS = ["우천취소", "미세먼지 취소", "그라운
 
 const DATE_RE = /^2027-(0[3-9]|1[0-1])-(0[1-9]|[12]\d|3[01])$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-const KEY_RE = /^(2027-\d{2}-\d{2})-([^-]+)-([^-]+)(-2)?$/;
+export const KEY_RE = /^(2027-\d{2}-\d{2})-([^-]+)-([^-]+)(-2)?$/;
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // 파일 내용을 믿지 않고 하나씩 검사해요. 형식이 맞지 않는 항목은 버려요.
@@ -62,16 +62,22 @@ export function sanitizeChanges(raw) {
 
 export const cachedChanges = () => sanitizeChanges({ changes: readLocal("changes") });
 
-// 최신 changes.json 받기. 실패하면 null(기본 일정 또는 지난번 사본으로 계속 표시).
-export async function fetchChanges() {
+// 데이터 저장소의 JSON 파일 받기. 실패하거나 파일이 없으면 null
+export async function fetchDataFile(path) {
   try {
     // raw.githubusercontent.com은 몇 분 캐시해요. 5분 단위로 주소를 바꿔 너무 오래된 사본을 피해요.
-    const res = await fetch(`${RAW_URL}?v=${Math.floor(Date.now() / 300000)}`, { cache: "no-cache" });
-    if (!res.ok) return null;
-    const list = sanitizeChanges(await res.json());
-    writeLocal("changes", list);
-    return list;
+    const res = await fetch(`${RAW_BASE}${path}?v=${Math.floor(Date.now() / 300000)}`, { cache: "no-cache" });
+    return res.ok ? await res.json() : null;
   } catch {
     return null;
   }
+}
+
+// 최신 changes.json 받기. 실패하면 null(기본 일정 또는 지난번 사본으로 계속 표시).
+export async function fetchChanges() {
+  const json = await fetchDataFile(DATA_REPO.path);
+  if (!json) return null;
+  const list = sanitizeChanges(json);
+  writeLocal("changes", list);
+  return list;
 }

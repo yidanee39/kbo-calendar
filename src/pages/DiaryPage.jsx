@@ -2,9 +2,10 @@ import MessagePage from "./MessagePage.jsx";
 import { MOODS, moodEmoji } from "../data/moods.js";
 import { GAME_BY_KEY, formatDate } from "../lib/schedule.js";
 import { BACKEND_READY } from "../lib/supabase.js";
+import { outcomeFor, resultOf, stadiumRecord } from "../lib/results.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 
-// 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요.
+// 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요. 직관 승률은 lib/results.js가 계산해요.
 export default function DiaryPage({ user, loaded, onNeedLogin }) {
   const { byGame, openForGame } = useDiaryContext();
 
@@ -23,10 +24,12 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
     .map((d) => ({ ...d, date: d.game?.d ?? d.game_date }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.game_key.localeCompare(b.game_key));
   const stadium = list.filter((d) => d.watched === "stadium").length;
+  const record = stadiumRecord(list, GAME_BY_KEY);
   const counts = MOODS.map((m) => ({ ...m, n: list.filter((d) => d.mood === m.code).length })).filter((m) => m.n);
 
   return (
     <main className="diary-page">
+      <p className="info-line">🔒 나만 볼 수 있어요. 그룹 멤버에게도 보이지 않아요.</p>
       <section className="card diary-summary">
         <div className="stat">
           <b>{list.length}</b>
@@ -35,6 +38,12 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
         <div className="stat">
           <b>{stadium}</b>
           <span>직관</span>
+        </div>
+        <div className="stat">
+          <b>{record.rate}%</b>
+          <span>
+            직관 승률 · {record.win}승 {record.draw}무 {record.lose}패
+          </span>
         </div>
         <div className="mood-counts">
           {counts.length ? counts.map((m) => <span key={m.code} title={m.name}>{m.emoji} {m.n}</span>) : <span className="opt">아직 기록이 없어요</span>}
@@ -50,14 +59,16 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
           <ul className="diary-list">
             {list.map((d) => {
               const { game } = d;
+              const score = resultOf(game);
+              const outcome = d.watched === "stadium" ? outcomeFor(game, d.cheer_team) : null;
               return (
                 <li key={d.game_key}>
                   <button className="diary-item" onClick={() => game && openForGame(game)}>
                     <span className="emoji">{moodEmoji(d.mood)}</span>
                     <span className="diary-main">
                       <span className="diary-head">
-                        {formatDate(d.date).text} · {game ? `${game.a} vs ${game.h}${game.dh ? ` DH${game.dh}` : ""}` : d.game_key}
-                        {d.watched === "stadium" && <em> 직관</em>}
+                        {formatDate(d.date).text} · {game ? `${game.a} ${score ? `${score.a}:${score.h}` : "vs"} ${game.h}${game.dh ? ` DH${game.dh}` : ""}` : d.game_key}
+                        {d.watched === "stadium" && <em> 직관{outcome && ` ${outcome}`}</em>}
                       </span>
                       {d.content && <span className="diary-snippet">{d.content}</span>}
                     </span>

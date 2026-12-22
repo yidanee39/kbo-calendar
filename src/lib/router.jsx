@@ -6,7 +6,7 @@ export const BASE = import.meta.env.BASE_URL || "/";
 
 // /kbo-calendar/              → { name: "home" }
 // /kbo-calendar/record        → { name: "diary" } (경기기록 모아 보기)
-// /kbo-calendar/admin         → { name: "admin" } (일정 관리, 링크 없음)
+// /kbo-calendar/admin         → { name: "admin" } (일정 변경·경기 결과 관리, 링크 없음)
 // /kbo-calendar/{코드}        → { name: "group", code }
 // /kbo-calendar/{코드}/manage → { name: "manage", code }
 // 그 밖                       → { name: "notfound" }
@@ -30,7 +30,7 @@ export const pathFor = (route) =>
 
 const listeners = new Set();
 
-// state: 새로고침해도 남는 이동 정보(history.state). 주소에는 안 보여요.
+// state: 새로고침해도 남는 이동 정보(history.state). 주소에는 안 보여요. 내 기록에서 돌아갈 그룹({ group })을 담아요.
 export function navigate(path, { replace = false, state = null } = {}) {
   history[replace ? "replaceState" : "pushState"](state, "", path);
   listeners.forEach((fn) => fn());

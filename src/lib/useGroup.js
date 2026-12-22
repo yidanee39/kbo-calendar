@@ -3,7 +3,7 @@ import { getGroup, NotReadyError } from "./api.js";
 import { readLocal, writeLocal } from "./storage.js";
 import { normalizeSettings } from "./settings.js";
 
-// 최근 들어간 그룹 목록 (kbo-calendar:groups), 최대 10개
+// 최근 들어간 그룹 목록 (kbo-calendar:groups), 최대 10개. 저장만 하고 아직 화면에는 쓰지 않아요.
 function rememberGroup(group) {
   const list = (readLocal("groups") ?? []).filter((g) => g?.code !== group.code);
   list.unshift({ code: group.code, name: group.name ?? null, visitedAt: new Date().toISOString() });

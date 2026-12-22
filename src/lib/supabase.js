@@ -4,7 +4,7 @@ import { STORAGE_PREFIX, readLocal, writeLocal } from "./storage.js";
 // 서버(Supabase) 연결 스위치
 //
 // 지금은 켜져 있어요. 주소와 공개 키는 .env에 있어요.
-// false로 바꾸면 getSupabase()는 null을 돌려주고, 그룹 생성·로그인 버튼은 "개발 중" 알럿을 띄워요.
+// false로 바꾸면 getSupabase()는 null을 돌려주고, 그룹 연결·로그인 버튼은 "개발 중입니다" 알림을 띄워요.
 // ─────────────────────────────────────────────────────────────
 export const BACKEND_READY = true;
 

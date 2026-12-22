@@ -22,7 +22,7 @@ export function formatDate(key) {
 }
 
 // 경기 식별자: 원래 편성의 날짜-원정-홈 (예: 2027-03-20-한화-LG).
-// 연기돼도 바뀌지 않아요(g.k). 일기·직관 일정이 이 값으로 경기를 가리켜요.
+// 연기돼도 바뀌지 않아요(g.k). 일기·직관 모임이 이 값으로 경기를 가리켜요.
 export const gameKeyOf = (g) => g.k ?? `${g.d}-${g.a}-${g.h}`;
 
 const BASE_GAMES = games.map((g) => ({ ...g, k: `${g.d}-${g.a}-${g.h}` }));
@@ -30,8 +30,10 @@ const BASE_GAMES = games.map((g) => ({ ...g, k: `${g.d}-${g.a}-${g.h}` }));
 // 아래 값들은 일정 변경(changes.json)을 반영할 때 다시 만들어져요(live binding).
 // 경기 객체에 붙는 필드:
 //   status: "cancelled" | "moved" | "time" | "added" | undefined
-//   reason: 취소 사유, from: 원래 날짜(이동해 온 경기), to/toTime: 옮겨 간 날짜·시간(원래 날짜에 남는 표시용)
-//   ghost: true면 "→ 이동" 안내만 하는 자리표시 경기(세지 않고 일기도 못 씀)
+//   reason: 취소 사유, from: 원래 날짜(이동해 온 경기) 또는 원래 시간(시간 변경), to/toTime: 옮겨 간 날짜·시간(원래 날짜에 남는 표시용)
+//   ghost: true면 "→ 이동" 안내만 하는 자리표시 경기(세지 않고 기록·점수·직관 모임도 없음)
+//   g: 2면 더블헤더 2차전 지정, dh: 화면에 보일 1차전·2차전 번호(1 | 2), after: true면 시간 대신 "1차전 후"
+// 점수는 여기에 없고 src/lib/results.js의 resultOf(game)로 읽어요.
 export let ALL_GAMES = BASE_GAMES;
 export let GAMES_BY_DATE = new Map();
 export let DATE_KEYS = [];

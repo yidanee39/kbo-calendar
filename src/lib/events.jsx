@@ -16,5 +16,13 @@ export function toKst(iso) {
 }
 export const fromKst = (date, time) => (time ? `${date}T${time}:00+09:00` : null);
 
+// 경기 시작 시간이 지났는지(한국 시간). 지나면 모임을 만들거나 참여할 수 없어요.
+// "1차전 후"인 더블헤더 2차전은 시작 시간을 알 수 없어서 그날이 지나야 끝난 것으로 봐요.
+export function hasStarted(game) {
+  const now = toKst(new Date());
+  if (game.d !== now.date) return game.d < now.date;
+  return !game.after && game.t <= now.time;
+}
+
 // 008_events.sql을 실행하기 전의 서버는 count를 보내지 않아요.
 export const countOf = (event) => event.count ?? event.participants?.length ?? 0;

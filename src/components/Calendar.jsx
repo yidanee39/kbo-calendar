@@ -1,11 +1,13 @@
 import { TEAM_BY_ID } from "../data/teams.js";
 import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
+import { outcomeFor, resultOf } from "../lib/results.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 import { useEventContext } from "../lib/events.jsx";
 
-// One selected team: "@상대" + start time.
-// Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
+// 한 구단을 볼 때: 상대 팀("@상대"는 원정) + 시작 시간. 결과가 있으면 시간 대신 "승 5:3"(고른 구단 점수가 앞)
+// 여러 구단을 볼 때: 구단 이름 + "vs 상대"/"@상대", 그 구단 색으로. 결과가 있으면 "승 상대"
+// 전체를 볼 때: 홈 팀 색 점과 경기 수
 // 취소된 경기는 줄을 긋고, 다른 날로 옮겨 간 경기는 "→ 9/14"로 표시해요.
 const mmdd = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 const tagNote = (game) =>
@@ -18,6 +20,8 @@ function TeamTag({ game, teams, mood }) {
   const team = focusTeam(game, teams);
   const isHome = game.h === team;
   const opponent = isHome ? game.a : game.h;
+  const score = resultOf(game);
+  const outcome = outcomeFor(game, team); // "승" | "패" | "무", 결과가 없으면 null
   const note = tagNote(game);
   if (teams.length === 1) {
     return (
@@ -26,7 +30,7 @@ function TeamTag({ game, teams, mood }) {
           {isHome ? "" : "@"}
           {opponent}
         </span>
-        <small>{note ?? game.t}</small>
+        <small>{score ? `${outcome} ${isHome ? `${score.h}:${score.a}` : `${score.a}:${score.h}`}` : note ?? game.t}</small>
       </div>
     );
   }
@@ -35,7 +39,7 @@ function TeamTag({ game, teams, mood }) {
       <span className="tg-name">{team}</span>
       {mood && <span className="tg-mood">{moodEmoji(mood)}</span>}
       <small>
-        {note ?? (
+        {(score ? `${outcome} ${opponent}` : note) ?? (
           <>
             {isHome ? "vs " : "@"}
             {opponent}
@@ -53,7 +57,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const cancelled = list.filter((g) => g.status === "cancelled").length;
   const { byGame } = useDiaryContext();
   const { byGame: events } = useEventContext();
-  const meetups = list.filter((g) => !g.ghost && events[g.k]).length; // 그룹의 직관 모임
+  const meetups = list.filter((g) => !g.ghost && events[g.k]).length; // 그룹의 직관 모임 수. 1개 이상이면 날짜 줄 오른쪽에 🏟️
   const moodOf = (g) => (g.ghost ? null : byGame[g.k]?.mood);
   const moods = list.map(moodOf).filter(Boolean);
   const moodOnDate = moods.length > 0 && !(teams?.length > 1);

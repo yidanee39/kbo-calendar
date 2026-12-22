@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { TEAMS } from "../data/teams.js";
-import { CANCEL_REASONS, sanitizeChanges } from "../lib/changes.js";
-import { applyChanges, buildGames, formatDate, hasSameMatchup } from "../lib/schedule.js";
-import { forgetToken, loadToken, readChangesFile, saveToken, writeChangesFile } from "../lib/github.js";
+import { CANCEL_REASONS, DATA_REPO, sanitizeChanges } from "../lib/changes.js";
+import { applyChanges, buildGames, formatDate, hasSameMatchup, todayKey } from "../lib/schedule.js";
+import { RESULTS_PATH, applyResults, sanitizeResults } from "../lib/results.js";
+import { checkRepo, forgetToken, loadToken, readDataFile, saveToken, writeDataFile } from "../lib/github.js";
 
-// 일정 관리 (/kbo-calendar/admin). 화면 어디에도 링크가 없고, 깃허브 토큰이 있어야 저장할 수 있어요.
+// 일정 변경과 경기 결과 관리 (/kbo-calendar/admin). 화면 어디에도 링크가 없고, 깃허브 토큰이 있어야 저장할 수 있어요.
 const HOME_PARK = { LG: "잠실", 두산: "잠실", SSG: "문학", 삼성: "대구", NC: "창원", KT: "수원", 롯데: "사직", KIA: "광주", 한화: "대전", 키움: "고척" };
 const md = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 
@@ -15,12 +16,22 @@ function describe(c) {
   return `${c.d} ${c.after ? "1차전 후" : c.t} ${c.a} vs ${c.h} (${c.s}) · 추가 편성${c.g === 2 ? " (DH2)" : ""}`;
 }
 
+// 점수 입력 칸의 값(글자) → 저장할 값(숫자). 한쪽만 채운 경기는 빠져요.
+const toResults = (scores) =>
+  sanitizeResults({
+    results: Object.fromEntries(
+      Object.entries(scores).filter(([, r]) => r.a !== "" && r.h !== "").map(([k, r]) => [k, { a: Number(r.a), h: Number(r.h) }])
+    ),
+  });
+const toScores = (results) => Object.fromEntries(Object.entries(results).map(([k, r]) => [k, { a: String(r.a), h: String(r.h) }]));
+
 export default function AdminPage() {
   const [token, setToken] = useState(loadToken);
   const [input, setInput] = useState("");
   const [remember, setRemember] = useState(true);
-  const [file, setFile] = useState(null); // { saved: [...], sha }
+  const [file, setFile] = useState(null); // { saved: [...], sha, results: {...}, resultsSha }
   const [draft, setDraft] = useState([]);
+  const [scores, setScores] = useState({}); // 점수 입력 칸 { game_key: { a: "3", h: "" } }
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -28,10 +39,13 @@ export default function AdminPage() {
     setBusy(true);
     setStatus("불러오는 중…");
     try {
-      const { json, sha } = await readChangesFile(t);
-      const saved = sanitizeChanges(json);
-      setFile({ saved, sha });
+      await checkRepo(t);
+      const [c, r] = await Promise.all([readDataFile(t, DATA_REPO.path), readDataFile(t, RESULTS_PATH)]);
+      const saved = sanitizeChanges(c.json);
+      const results = sanitizeResults(r.json);
+      setFile({ saved, sha: c.sha, results, resultsSha: r.sha });
       setDraft(saved);
+      setScores(toScores(results));
       setStatus("");
       return true;
     } catch (err) {
@@ -63,6 +77,7 @@ export default function AdminPage() {
     setToken("");
     setFile(null);
     setDraft([]);
+    setScores({});
   };
 
   if (!token || !file) {
@@ -89,15 +104,28 @@ export default function AdminPage() {
     );
   }
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(file.saved);
+  const results = toResults(scores);
+  const changesDirty = JSON.stringify(draft) !== JSON.stringify(file.saved);
+  const resultsDirty = JSON.stringify(results) !== JSON.stringify(file.results);
+  const half = Object.keys(scores).find((k) => (scores[k].a === "") !== (scores[k].h === "")); // 한쪽만 채운 경기
+  const dirty = changesDirty || resultsDirty || !!half;
 
   const save = async () => {
+    if (half) return setStatus(`점수를 양쪽 다 입력해 주세요: ${half}`);
     setBusy(true);
     setStatus("저장하는 중…");
     try {
-      const sha = await writeChangesFile(token, draft, file.sha, `일정 변경 ${draft.length}건 (관리 페이지)`);
-      setFile({ saved: draft, sha });
-      applyChanges(draft); // 이 기기에는 바로 반영
+      // 바뀐 파일만 저장해요. 하나를 저장한 뒤 다른 하나가 실패해도 다시 [저장]하면 남은 것만 저장돼요.
+      if (changesDirty) {
+        const sha = await writeDataFile(token, DATA_REPO.path, { changes: draft }, file.sha, `일정 변경 ${draft.length}건 (관리 페이지)`);
+        setFile((f) => ({ ...f, saved: draft, sha }));
+        applyChanges(draft); // 이 기기에는 바로 반영
+      }
+      if (resultsDirty) {
+        const sha = await writeDataFile(token, RESULTS_PATH, { results }, file.resultsSha, `경기 결과 ${Object.keys(results).length}경기 (관리 페이지)`);
+        setFile((f) => ({ ...f, results, resultsSha: sha }));
+        applyResults(results);
+      }
       setStatus("저장했어요. 다른 기기에는 몇 분 안에 반영돼요.");
     } catch (err) {
       setStatus(err.message);
@@ -115,10 +143,11 @@ export default function AdminPage() {
         <p className="admin-help">
           비로 취소 → 그 경기 [취소] · 재편성 날짜 발표 → 취소한 경기 [재편성] · 남은 경기 발표 → [경기 추가 편성].
           같은 날 같은 대진이 있으면 자동으로 더블헤더 2차전이 돼요.
+          <br />경기가 끝나면 날짜를 고르고 <b>점수</b>를 넣은 뒤 [저장]하세요. 두 칸을 모두 비우면 결과가 지워져요.
         </p>
       </section>
 
-      <DayEditor draft={draft} setDraft={setDraft} />
+      <DayEditor draft={draft} setDraft={setDraft} scores={scores} setScores={setScores} />
       <AddGame draft={draft} setDraft={setDraft} />
 
       <section className="card admin-card">
@@ -141,9 +170,9 @@ export default function AdminPage() {
       <div className="admin-save">
         {status && <p className="admin-status">{status}</p>}
         <div className="admin-save-row">
-          <button className="btn ghost" onClick={() => setDraft(file.saved)} disabled={!dirty || busy}>되돌리기</button>
+          <button className="btn ghost" onClick={() => { setDraft(file.saved); setScores(toScores(file.results)); setStatus(""); }} disabled={!dirty || busy}>되돌리기</button>
           <button className="btn primary admin-save-btn" onClick={save} disabled={!dirty || busy}>
-            {busy ? "저장하는 중…" : dirty ? `저장 (${draft.length}건)` : `저장됨 · ${file.saved.length}건`}
+            {busy ? "저장하는 중…" : dirty ? "저장" : "저장됨"}
           </button>
         </div>
       </div>
@@ -151,19 +180,24 @@ export default function AdminPage() {
   );
 }
 
-// 날짜를 골라 그날 경기를 취소·이동·시간 변경
-function DayEditor({ draft, setDraft }) {
-  const [date, setDate] = useState("2027-03-20");
+// 날짜를 골라 그날 경기를 취소·이동·시간 변경하고 점수를 입력
+function DayEditor({ draft, setDraft, scores, setScores }) {
+  const [date, setDate] = useState(() => (todayKey() > "2027-03-20" && todayKey() <= "2027-11-30" ? todayKey() : "2027-03-20"));
   const [editing, setEditing] = useState(null); // { key, mode }
   const games = useMemo(() => buildGames(draft).filter((g) => g.d === date), [draft, date]);
   const set = (key, change) => {
     setDraft([...draft.filter((c) => c.key !== key), ...(change ? [{ key, ...change }] : [])]);
     setEditing(null);
   };
+  const setScore = (key, side, value) => {
+    const next = { a: "", h: "", ...scores[key], [side]: value.replace(/\D/g, "") };
+    const { [key]: _old, ...rest } = scores;
+    setScores(next.a === "" && next.h === "" ? rest : { ...rest, [key]: next });
+  };
 
   return (
     <section className="card admin-card">
-      <h2 className="card-title">경기 수정</h2>
+      <h2 className="card-title">경기 결과와 일정 수정</h2>
       <div className="form pad">
         <label>
           날짜
@@ -199,6 +233,17 @@ function DayEditor({ draft, setDraft }) {
                     <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "cancel" })}>취소</button>
                     <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "move" })}>이동</button>
                     <button className="btn small ghost" onClick={() => setEditing({ key: g.k, mode: "time" })}>시간</button>
+                  </span>
+                )}
+                {!g.ghost && g.status !== "cancelled" && (
+                  <span className="admin-score">
+                    점수
+                    {[["a", g.a], ["h", g.h]].map(([side, team]) => (
+                      <label key={side}>
+                        {team}
+                        <input inputMode="numeric" maxLength={2} autoComplete="off" aria-label={`${g.a} vs ${g.h} ${team} 점수`} value={scores[g.k]?.[side] ?? ""} onChange={(e) => setScore(g.k, side, e.target.value)} />
+                      </label>
+                    ))}
                   </span>
                 )}
                 {isEditing && (

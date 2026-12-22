@@ -1,12 +1,13 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
-import { formatDate, gameKeyOf, todayKey } from "../lib/schedule.js";
-import { countOf, fromKst, toKst } from "../lib/events.jsx";
+import { formatDate, gameKeyOf } from "../lib/schedule.js";
+import { countOf, fromKst, hasStarted, toKst } from "../lib/events.jsx";
 import { deleteEvent, errorMessage, joinEvent, leaveEvent, upsertEvent } from "../lib/api.js";
 
 const titleOf = (g) => `${formatDate(g.d).text} ${g.a} vs ${g.h}${g.dh ? ` DH${g.dh}` : ""}`;
 
-// 직관 모임 보기·참여·만들기·고치기 (그룹 화면).
+// 직관 모임 보기·참여·만들기·고치기 (그룹 화면). 규칙은 docs/DESIGN.md 11장.
+// 참여는 경기 시작 전까지, 참여 취소는 본인만 할 수 있어요.
 // event: 이 경기의 모임. 없으면 바로 만들기 화면이에요.
 // onChanged: 서버 값이 바뀐 뒤 그룹을 다시 불러와요.
 export default function EventModal({ code, game, event, isMember, isPending, canWrite, onJoinGroup, onChanged, onClose }) {
@@ -51,8 +52,10 @@ export default function EventModal({ code, game, event, isMember, isPending, can
   const joined = people.some((p) => p.me);
   const full = count >= event.capacity;
   const cancelled = game.status === "cancelled";
-  const over = game.d < todayKey();
+  const over = hasStarted(game);
   const meet = toKst(event.meet_at);
+  // 창을 열어 둔 사이에 경기가 시작됐을 수 있어서 누를 때 한 번 더 확인해요.
+  const join = () => (hasStarted(game) ? setError("경기가 시작돼서 참여할 수 없어요.") : run(() => joinEvent(event.id)));
 
   return (
     <Modal
@@ -74,7 +77,7 @@ export default function EventModal({ code, game, event, isMember, isPending, can
             ) : (
               !cancelled &&
               !over && (
-                <button type="button" className="btn primary" onClick={() => run(() => joinEvent(event.id))} disabled={busy || full}>
+                <button type="button" className="btn primary" onClick={join} disabled={busy || full}>
                   {full ? "정원이 찼어요" : "참여하기"}
                 </button>
               )
@@ -89,6 +92,7 @@ export default function EventModal({ code, game, event, isMember, isPending, can
     >
       <p className="event-title">🏟️ 직관 모임</p>
       {cancelled && <p className="form-error">{game.reason} 경기예요.</p>}
+      {over && !cancelled && <p className="modal-hint">경기 시작 시간이 지나 참여 신청이 끝났어요.</p>}
       <dl className="event-info">
         <dt>경기</dt>
         <dd>
