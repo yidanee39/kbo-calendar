@@ -71,6 +71,7 @@ export default function DiaryModal({ game, existing, onSave, onDelete, onClose }
     <Modal
       title={`${formatDate(game.d).text} ${game.a} vs ${game.h}${game.dh ? ` DH${game.dh}` : ""}`}
       onClose={onClose}
+      shrink={false}
       actions={
         <>
           {error && <p className="form-error">{error}</p>}
