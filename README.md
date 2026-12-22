@@ -9,14 +9,14 @@
 로그인 없이
 
 - 구단을 하나 또는 여러 개 골라 달력·목록으로 보기. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸
-- 우천취소, 일정 이동, 더블헤더, 추가 편성 확인
+- 우천취소, 일정 이동, 더블헤더, 추가 편성, 경기 결과 확인
 - 그룹코드로 친구들의 그룹 달력 보기
 - 화면 모드(자동·밝게·어둡게) 고르기
 
 카카오로 로그인하면
 
 - 고른 구단과 보기 방식을 계정에 저장해서 다른 기기에서도 똑같이 보기
-- 경기마다 기록 남기기: 기분 이모지, 직관·집관, 좌석, MVP, 내용. 나만 볼 수 있어요
+- 경기마다 기록 남기기: 기분 이모지, 직관·집관, 응원한 팀, 좌석, MVP, 내용. 나만 볼 수 있고 직관 승률도 계산해요
 - 그룹 만들기, 가입 신청과 승인, 멤버 등급과 별명
 - 그룹에서 경기마다 직관 모임을 만들고 참여하기
 
@@ -50,7 +50,7 @@ npm run build    # dist/
 
 `d` 날짜, `t` 시작 시각, `a` 원정팀, `h` 홈팀, `s` 구장
 
-취소·이동·추가 편성은 이 파일을 고치지 않고 공개 저장소 `yidanee39/kbo-calendar-data`의 `changes.json`에 적어요. 관리 페이지(`/kbo-calendar/admin`)에서 깃허브 토큰으로 고칠 수 있어요([DESIGN 10장](docs/DESIGN.md)).
+취소·이동·추가 편성은 이 파일을 고치지 않고 공개 저장소 `yidanee39/kbo-calendar-data`의 `changes.json`에, 경기 결과는 `results.json`에 적어요. 관리 페이지(`/kbo-calendar/admin`)에서 깃허브 토큰으로 고칠 수 있어요([DESIGN 10장](docs/DESIGN.md)).
 
 ## 서버(Supabase) 새로 만들 때
 
@@ -91,7 +91,8 @@ src/
     games.json, teams.js, moods.js
   lib/
     schedule.js             일정 계산, 일정 변경 반영, 더블헤더
-    changes.js, github.js   changes.json 받기·검사, 관리 페이지에서 저장하기
+    changes.js, results.js  일정 변경, 경기 결과 받기·검사, 직관 승률
+    github.js               관리 페이지에서 깃허브에 저장하기
     supabase.js, auth.js    서버 연결, 카카오 로그인
     api.js                  DB 호출 모음
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
