@@ -324,6 +324,55 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .event-people .me { font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
 .modal-actions .event-edit { margin-right: auto; }
 
+/* ── 오늘 뭐 먹지 룰렛 ─────────────────────── */
+.food-page { max-width: 480px; }
+.food-card { padding: 16px; }
+.food-card + .food-card { margin-top: 12px; }
+.wheel { max-width: 320px; margin: 0 auto; }
+.wheel svg { display: block; width: 100%; height: auto; }
+.wheel-disc { transition: transform 3.6s cubic-bezier(.12, .7, .1, 1); } /* 시간은 FoodPage의 SPIN_MS와 같게 */
+@media (prefers-reduced-motion: reduce) { .wheel-disc { transition: none; } }
+.wheel-disc path, .wheel-disc circle { stroke: var(--card); stroke-width: 1.2; }
+.wheel-tone0 { fill: #1d2b5e; } .wheel-tone1 { fill: #f2b84b; } .wheel-tone2 { fill: #d9553f; }
+.wheel-disc text { font-weight: 700; }
+.wheel-label0, .wheel-label2 { fill: #fff; } .wheel-label1 { fill: #1b1b1b; }
+.wheel-hub { fill: var(--card); stroke: var(--line); }
+.wheel-pin { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; }
+.food-result { margin: 14px 0; text-align: center; font-size: 17px; min-height: 32px; line-height: 32px; }
+.food-result b { font-size: 24px; }
+.food-actions { display: flex; justify-content: center; gap: 8px; }
+.food-title { margin: 0 0 4px; font-size: 15px; display: flex; align-items: baseline; gap: 6px; }
+.food-title span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.food-title .link-btn { margin-left: auto; }
+.food-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.food-chip { display: inline-flex; align-items: center; }
+.food-chip .pick-btn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: var(--bg); }
+.food-remove { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 8px; }
+.food-add { display: flex; gap: 8px; }
+.food-add input {
+  flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.food-page .form-error { margin-top: 8px; }
+
+/* ── 직관 카드 ─────────────────────────────── */
+.card-page { max-width: 480px; }
+.share-card { aspect-ratio: 4 / 5; margin: 14px 0; border-radius: 14px; overflow: hidden; background: var(--bg); }
+.share-card img { display: block; width: 100%; height: 100%; } /* 아이폰에서 길게 눌러 저장할 수 있게 canvas 대신 img로 보여 줘요 */
+.share-save { display: block; text-align: center; text-decoration: none; }
+.share-save.off { opacity: .5; pointer-events: none; }
+.share-hint { margin: 8px 0 0; text-align: center; }
+.share-send { display: block; margin: 12px auto 0; }
+.card-page .form label { grid-template-columns: minmax(0, 1fr); }
+.card-page .form { grid-template-columns: minmax(0, 1fr); }
+.card-page select {
+  font: inherit; font-size: 16px; width: 100%; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.card-page .form-error { margin: 0 0 10px; }
+.card-page .food-card > .modal-hint { margin-top: 12px; }
+.card-link { flex-basis: 100%; text-align: center; text-decoration: none; }
+
 /* ── 하단 (고정 아님) ───────────────────────── */
 .site-footer {
   max-width: 920px; margin: 0 auto; padding: 8px 16px calc(28px + env(safe-area-inset-bottom));

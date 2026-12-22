@@ -14,8 +14,10 @@ import GroupModal from "./components/GroupModal.jsx";
 import LoginModal from "./components/LoginModal.jsx";
 import WithdrawModal from "./components/WithdrawModal.jsx";
 import DiaryModal from "./components/DiaryModal.jsx";
+import CardPage from "./pages/CardPage.jsx";
 import DiaryPage from "./pages/DiaryPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
+import FoodPage from "./pages/FoodPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import GroupPage from "./pages/GroupPage.jsx";
 import ManagePage from "./pages/ManagePage.jsx";
@@ -81,6 +83,8 @@ export default function App() {
       {route.name === "home" && <HomePage personal={personal} onShown={onShown} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} onShown={onShown} />}
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
+      {route.name === "card" && <CardPage {...pageProps} loaded={diaries.loaded} />}
+      {route.name === "food" && <FoodPage onTitle={setTitle} />}
       {route.name === "admin" && <AdminPage />}
       {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
       {route.name === "notfound" && <MessagePage title="페이지를 찾을 수 없어요">주소를 다시 확인해 주세요.</MessagePage>}
