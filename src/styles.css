@@ -179,8 +179,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50; background: rgba(10, 14, 24, .5);
   display: flex; align-items: flex-end; justify-content: center;
-  /* --hidden-*: 키보드 등에 가려진 높이 (src/lib/modalViewport.js) */
-  padding: calc(16px + var(--hidden-top, 0px)) 16px calc(16px + var(--hidden-bottom, 0px));
+  padding: 16px;
 }
 @media (min-width: 520px) { .modal-backdrop { align-items: center; } }
 .modal {
