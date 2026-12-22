@@ -1,9 +1,9 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { focusTeam, todayKey } from "../lib/schedule.js";
+import { focusTeam } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 import { resultOf } from "../lib/results.js";
-import { countOf, toKst, useEventContext } from "../lib/events.jsx";
+import { countOf, hasStarted, toKst, useEventContext } from "../lib/events.jsx";
 
 function TeamName({ id, dim }) {
   return (
@@ -41,7 +41,7 @@ function EventLine({ game, canAdd }) {
       </button>
     );
   }
-  if (!canAdd || !canWrite || game.ghost || game.status === "cancelled" || game.d < todayKey()) return null;
+  if (!canAdd || !canWrite || game.ghost || game.status === "cancelled" || hasStarted(game)) return null;
   return (
     <button className="event-add" onClick={() => openForGame(game)} aria-label={`${game.a} vs ${game.h} 직관 모임 만들기`}>
       + 직관 모임

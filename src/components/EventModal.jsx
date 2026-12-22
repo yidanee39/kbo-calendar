@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Modal from "./Modal.jsx";
-import { formatDate, gameKeyOf, todayKey } from "../lib/schedule.js";
-import { countOf, fromKst, toKst } from "../lib/events.jsx";
+import { formatDate, gameKeyOf } from "../lib/schedule.js";
+import { countOf, fromKst, hasStarted, toKst } from "../lib/events.jsx";
 import { deleteEvent, errorMessage, joinEvent, leaveEvent, upsertEvent } from "../lib/api.js";
 
 const titleOf = (g) => `${formatDate(g.d).text} ${g.a} vs ${g.h}${g.dh ? ` DH${g.dh}` : ""}`;
@@ -51,8 +51,10 @@ export default function EventModal({ code, game, event, isMember, isPending, can
   const joined = people.some((p) => p.me);
   const full = count >= event.capacity;
   const cancelled = game.status === "cancelled";
-  const over = game.d < todayKey();
+  const over = hasStarted(game);
   const meet = toKst(event.meet_at);
+  // 창을 열어 둔 사이에 경기가 시작됐을 수 있어서 누를 때 한 번 더 확인해요.
+  const join = () => (hasStarted(game) ? setError("경기가 시작돼서 참여할 수 없어요.") : run(() => joinEvent(event.id)));
 
   return (
     <Modal
@@ -74,7 +76,7 @@ export default function EventModal({ code, game, event, isMember, isPending, can
             ) : (
               !cancelled &&
               !over && (
-                <button type="button" className="btn primary" onClick={() => run(() => joinEvent(event.id))} disabled={busy || full}>
+                <button type="button" className="btn primary" onClick={join} disabled={busy || full}>
                   {full ? "정원이 찼어요" : "참여하기"}
                 </button>
               )
@@ -89,6 +91,7 @@ export default function EventModal({ code, game, event, isMember, isPending, can
     >
       <p className="event-title">🏟️ 직관 모임</p>
       {cancelled && <p className="form-error">{game.reason} 경기예요.</p>}
+      {over && !cancelled && <p className="modal-hint">경기 시작 시간이 지나 참여 신청이 끝났어요.</p>}
       <dl className="event-info">
         <dt>경기</dt>
         <dd>
