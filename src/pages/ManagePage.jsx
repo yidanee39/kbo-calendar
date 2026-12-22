@@ -160,7 +160,7 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
 // 그룹 이름은 만든 뒤에 바꿀 수 없어서 삭제만 있어요.
 function DeleteGroup({ code, onError }) {
   const remove = async () => {
-    if (!confirm("그룹을 삭제하면 멤버와 직관 일정이 모두 지워지고 되돌릴 수 없어요. 삭제할까요?")) return;
+    if (!confirm("그룹을 삭제하면 멤버와 직관 모임이 모두 지워지고 되돌릴 수 없어요. 삭제할까요?")) return;
     try {
       await deleteGroup(code);
       navigate(BASE);

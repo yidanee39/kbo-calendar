@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import CalendarView from "../components/CalendarView.jsx";
 import NicknameModal from "../components/NicknameModal.jsx";
+import EventModal from "../components/EventModal.jsx";
 import Modal from "../components/Modal.jsx";
 import MessagePage from "./MessagePage.jsx";
+import { EventContext } from "../lib/events.jsx";
+import { gameKeyOf } from "../lib/schedule.js";
 import { useGroup } from "../lib/useGroup.js";
 import { errorMessage, requestJoin, setGroupState } from "../lib/api.js";
 import { normalizeSettings } from "../lib/settings.js";
@@ -20,6 +23,19 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
   const [joining, setJoining] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState("");
+  const [eventGame, setEventGame] = useState(null); // 직관 모임 창을 연 경기
+  const closeEvent = useCallback(() => setEventGame(null), []);
+  const isMember = group?.me?.status === "approved";
+  const canWriteEvent = can("event.write");
+  const events = useMemo(
+    () => ({
+      byGame: Object.fromEntries((group?.events ?? []).map((e) => [e.game_key, e])),
+      isMember,
+      canWrite: canWriteEvent,
+      openForGame: setEventGame,
+    }),
+    [group, isMember, canWriteEvent]
+  );
 
   useEffect(() => {
     onTitle(group ? `${group.name || "그룹"} · ${group.code}` : `그룹 ${code}`);
@@ -83,7 +99,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
   );
 
   return (
-    <>
+    <EventContext.Provider value={events}>
       <CalendarView
         settings={settings}
         onChange={onChange}
@@ -110,8 +126,25 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown })
           onClose={() => setRenaming(false)}
         />
       )}
+      {eventGame && (
+        <EventModal
+          key={gameKeyOf(eventGame)}
+          code={code}
+          game={eventGame}
+          event={events.byGame[gameKeyOf(eventGame)] ?? null}
+          isMember={isMember}
+          isPending={me?.status === "pending"}
+          canWrite={canWriteEvent}
+          onJoinGroup={() => {
+            closeEvent();
+            startJoin();
+          }}
+          onChanged={reload}
+          onClose={closeEvent}
+        />
+      )}
       {joining && <JoinModal code={code} onDone={() => { setJoining(false); reload(); }} onClose={() => setJoining(false)} />}
-    </>
+    </EventContext.Provider>
   );
 }
 
