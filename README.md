@@ -95,7 +95,7 @@ src/
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
     diaries.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
-    router.jsx, theme.js, modalViewport.js
+    router.jsx, theme.js
 supabase/migrations/        DB 스크립트 (번호순)
 public/                     아이콘, 링크 미리보기 이미지
 brand/                      로고 원본
