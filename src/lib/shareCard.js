@@ -77,7 +77,7 @@ export function cardData(diaries, period, line = "", myTeams = []) {
     period: periodName(period),
     count: diaries.length,
     record,
-    noResult: diaries.length - record.win - record.draw - record.lose,
+    noResult: diaries.length - record.win - record.draw - record.lose - record.preOut,
     verdict: verdictOf(record),
     park: park && `${park.tied[0]} ${park.n}번`,
     mood: m && (mood.even ? "✨ 늘 새로웠어요" : `${m.emoji} ${m.name} ${mood.n}번`),
@@ -124,9 +124,13 @@ export function drawCard(canvas, data) {
 
   // 흰 판에 들어갈 것에 따라 판 높이를 정하고, 남는 만큼 위 내용을 내려서 가운데를 맞춰요.
   const rows = [["많이 응원한 팀", data.teamText], ["자주 간 구장", data.park], ["많이 느낀 감정", data.mood]].filter(([, v]) => v);
+  const { win, draw, lose, rate, preOut } = data.record;
+  const counted = win + draw + lose;
   const note =
     data.noResult === data.count ? "아직 결과가 나온 경기가 없어요"
-    : data.noResult > 0 ? `승률은 결과가 나온 ${data.count - data.noResult}경기로 계산했어요`
+    : preOut > 0 && counted === 0 ? "시범경기는 승률에 넣지 않았어요"
+    : preOut > 0 ? `승률은 시범경기를 뺀 ${counted}경기로 계산했어요`
+    : data.noResult > 0 ? `승률은 결과가 나온 ${counted}경기로 계산했어요`
     : null;
   const rowsEnd = 238 + rows.length * 66;
   const lineEnd = rowsEnd + (data.line ? 170 : 0);
@@ -146,7 +150,6 @@ export function drawCard(canvas, data) {
   ctx.roundRect(60, top0, W - 120, panelH, 44);
   ctx.fill();
 
-  const { win, draw, lose, rate } = data.record;
   const decided = win + lose > 0;
   [
     ["직관", `${data.count}번`],

@@ -1,4 +1,5 @@
 import games from "../data/games.json";
+import preseason from "../data/preseason.json"; // 시범경기. 형식은 games.json과 같아요
 import { TEAM_BY_ID, byReading } from "../data/teams.js";
 
 export const YEAR = 2027;
@@ -25,7 +26,14 @@ export function formatDate(key) {
 // 연기돼도 바뀌지 않아요(g.k). 일기·직관 모임이 이 값으로 경기를 가리켜요.
 export const gameKeyOf = (g) => g.k ?? `${g.d}-${g.a}-${g.h}`;
 
-const BASE_GAMES = games.map((g) => ({ ...g, k: `${g.d}-${g.a}-${g.h}` }));
+// 정규시즌 개막일. 원래 편성(key)의 날짜가 이보다 빠른 경기는 모두 시범경기예요.
+export const OPENING_DAY = games.reduce((min, g) => (g.d < min ? g.d : min), games[0].d);
+export const isPreseason = (g) => !!g && gameKeyOf(g).slice(0, 10) < OPENING_DAY;
+// 정규시즌이 시작했는지(기기 시간대와 상관없이 한국 날짜)
+export const seasonStarted = (now = new Date()) =>
+  new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10) >= OPENING_DAY;
+
+const BASE_GAMES = [...preseason, ...games].map((g) => ({ ...g, k: `${g.d}-${g.a}-${g.h}` }));
 
 // 아래 값들은 일정 변경(changes.json)을 반영할 때 다시 만들어져요(live binding).
 // 경기 객체에 붙는 필드:
@@ -119,14 +127,16 @@ export function gamesOn(key, teams) {
 // 실제로 열리는 경기만 (취소·이동 자리표시 제외)
 export const activeGamesOn = (key, teams) => gamesOn(key, teams).filter(isActive);
 
+// 정규시즌에 열리는 경기(시범경기는 144경기에 들지 않아서 빼요)
 export function gamesOfTeams(teams) {
-  const list = ALL_GAMES.filter(isActive);
+  const list = ALL_GAMES.filter((g) => isActive(g) && !isPreseason(g));
   return teams ? list.filter((g) => involves(g, teams)) : list;
 }
 
 // The selected team a game is shown for: the home team if it is selected, else the away team.
 export const focusTeam = (g, teams) => (teams.includes(g.h) ? g.h : g.a);
 
+export const monthHasPreseason = (m) => ALL_GAMES.some((g) => monthOf(g.d) === m && isPreseason(g));
 export const monthHasGames = (m) => DATE_KEYS.some((k) => monthOf(k) === m);
 
 export function defaultDay(month, teams) {

@@ -1,5 +1,5 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
+import { DOW, YEAR, dateKey, focusTeam, gamesOn, isPreseason, monthHasPreseason, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { outcomeFor, resultOf } from "../lib/results.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
@@ -8,6 +8,7 @@ import { useEventContext } from "../lib/events.jsx";
 // 한 구단을 볼 때: 상대 팀("@상대"는 원정) + 시작 시간. 결과가 있으면 시간 대신 "승 5:3"(고른 구단 점수가 앞)
 // 여러 구단을 볼 때: 구단 이름 + "vs 상대"/"@상대", 그 구단 색으로. 결과가 있으면 "승 상대"
 // 전체를 볼 때: 홈 팀 색 점과 경기 수
+// 시범경기가 있는 날은 칸 바탕을 연하게 칠하고, 달력 아래에 설명을 붙여요.
 // 취소된 경기는 줄을 긋고, 다른 날로 옮겨 간 경기는 "→ 9/14"로 표시해요.
 const mmdd = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 const tagNote = (game) =>
@@ -61,7 +62,8 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const moodOf = (g) => (g.ghost ? null : byGame[g.k]?.mood);
   const moods = list.map(moodOf).filter(Boolean);
   const moodOnDate = moods.length > 0 && !(teams?.length > 1);
-  const cls = ["cell", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
+  const pre = list.some(isPreseason);
+  const cls = ["cell", pre && "pre", weekday === 0 && "sun", weekday === 6 && "sat", key === todayKey() && "today"]
     .filter(Boolean)
     .join(" ");
 
@@ -69,7 +71,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
     <button
       className={cls}
       aria-selected={selected === key}
-      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}${moods.length ? ` 기록 ${moods.length}` : ""}${meetups ? ` 직관 모임 ${meetups}` : ""}`}
+      aria-label={`${month}월 ${day}일 ${active.length ? `${pre ? "시범경기 " : ""}${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}${moods.length ? ` 기록 ${moods.length}` : ""}${meetups ? ` 직관 모임 ${meetups}` : ""}`}
       onClick={() => onSelect(key)}
     >
       <span className="cell-top">
@@ -131,6 +133,7 @@ export default function Calendar({ month, teams, selected, onSelect }) {
         ))}
         {blank(trailing, "trail")}
       </div>
+      {monthHasPreseason(month) && <p className="pre-legend"><i />시범경기</p>}
     </div>
   );
 }

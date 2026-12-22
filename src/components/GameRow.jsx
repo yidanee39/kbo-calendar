@@ -1,5 +1,5 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { focusTeam } from "../lib/schedule.js";
+import { focusTeam, isPreseason } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 import { resultOf } from "../lib/results.js";
@@ -79,6 +79,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
         <TeamName id={game.a} dim={filtered && !teams.includes(game.a)} />
         {score ? <span className="score">{score.a}:{score.h}</span> : <span className="vs">vs</span>}
         <TeamName id={game.h} dim={filtered && !teams.includes(game.h)} />
+        {isPreseason(game) && <span className="dh">시범</span>}
         {game.dh && <span className="dh">DH{game.dh}</span>}
         {inlineMood && recordButton}
         <StatusBadge game={game} />

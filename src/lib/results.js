@@ -2,6 +2,7 @@
 // 관리 페이지(/kbo-calendar/admin)에서 직접 입력해요. 자동으로 받는 스크립트(scripts/fetch-results.mjs)도 같은 파일에 써요.
 import { TEAM_BY_ID } from "../data/teams.js";
 import { KEY_RE, fetchDataFile } from "./changes.js";
+import { isPreseason, seasonStarted } from "./schedule.js";
 import { readLocal, writeLocal } from "./storage.js";
 
 export const RESULTS_PATH = "results.json";
@@ -53,12 +54,16 @@ export function outcomeFor(game, team) {
 }
 
 // 직관 승률: 직관한 경기 중 응원한 팀과 점수가 있는 경기만 세요. 무승부는 승률에서 빼요(KBO 방식).
+// 시범경기는 정규시즌 개막 전까지만 세고, 개막일부터 빼요. preOut: 그래서 빠진 시범경기 수
 export function stadiumRecord(diaries, gameByKey) {
-  const rec = { win: 0, draw: 0, lose: 0 };
+  const rec = { win: 0, draw: 0, lose: 0, preOut: 0 };
+  const skipPre = seasonStarted();
   for (const d of diaries) {
     if (d.watched !== "stadium") continue;
-    const o = outcomeFor(gameByKey.get(d.game_key), d.cheer_team);
-    if (o) rec[{ 승: "win", 무: "draw", 패: "lose" }[o]] += 1;
+    const game = gameByKey.get(d.game_key);
+    const o = outcomeFor(game, d.cheer_team);
+    if (o && skipPre && isPreseason(game)) rec.preOut += 1;
+    else if (o) rec[{ 승: "win", 무: "draw", 패: "lose" }[o]] += 1;
   }
   const decided = rec.win + rec.lose;
   return { ...rec, rate: decided ? Math.round((rec.win / decided) * 100) : 0 };
