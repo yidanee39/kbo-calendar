@@ -2,6 +2,7 @@ import { TEAM_BY_ID } from "../data/teams.js";
 import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
+import { useEventContext } from "../lib/events.jsx";
 
 // One selected team: "@상대" + start time.
 // Several selected teams: the selected team's name + "vs 상대" / "@상대", in that team's color.
@@ -51,6 +52,8 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
   const active = list.filter((g) => !g.ghost && g.status !== "cancelled");
   const cancelled = list.filter((g) => g.status === "cancelled").length;
   const { byGame } = useDiaryContext();
+  const { byGame: events } = useEventContext();
+  const meetups = list.filter((g) => !g.ghost && events[g.k]).length; // 그룹의 직관 모임
   const moodOf = (g) => (g.ghost ? null : byGame[g.k]?.mood);
   const moods = list.map(moodOf).filter(Boolean);
   const moodOnDate = moods.length > 0 && !(teams?.length > 1);
@@ -62,7 +65,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
     <button
       className={cls}
       aria-selected={selected === key}
-      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}${moods.length ? ` 기록 ${moods.length}` : ""}`}
+      aria-label={`${month}월 ${day}일 ${active.length ? `${active.length}경기` : "경기 없음"}${cancelled ? ` 취소 ${cancelled}` : ""}${moods.length ? ` 기록 ${moods.length}` : ""}${meetups ? ` 직관 모임 ${meetups}` : ""}`}
       onClick={() => onSelect(key)}
     >
       <span className="cell-top">
@@ -73,6 +76,7 @@ function DayCell({ day, month, weekday, teams, selected, onSelect }) {
             {moods.length > 1 && <b>+{moods.length - 1}</b>}
           </span>
         )}
+        {meetups > 0 && <span className="cell-event">🏟️</span>}
       </span>
       {list.length > 0 &&
         (teams ? (

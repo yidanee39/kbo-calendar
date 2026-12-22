@@ -18,8 +18,9 @@
 - 고른 구단과 보기 방식을 계정에 저장해서 다른 기기에서도 똑같이 보기
 - 경기마다 기록 남기기: 기분 이모지, 직관·집관, 좌석, MVP, 내용. 나만 볼 수 있어요
 - 그룹 만들기, 가입 신청과 승인, 멤버 등급과 별명
+- 그룹에서 경기마다 직관 모임을 만들고 참여하기
 
-이름·이메일·프로필 사진은 받지 않고, 카카오의 회원번호로만 회원을 구분해요. 직관 일정(모이는 시간·장소·정원)은 DB만 준비돼 있고 화면은 아직 없어요.
+이름·이메일·프로필 사진은 받지 않고, 카카오의 회원번호로만 회원을 구분해요.
 
 ## 문서
 
@@ -82,6 +83,7 @@ src/
     CalendarView.jsx        구단 선택 + 달력/목록 (내 달력·그룹 공용)
     TeamChips.jsx, MonthNav.jsx, Calendar.jsx, MonthList.jsx, DayDetail.jsx, GameRow.jsx, Notice.jsx
     DiaryModal.jsx          기록 창
+    EventModal.jsx          직관 모임 창 (그룹)
     LoginModal.jsx, GroupModal.jsx, NicknameModal.jsx, WithdrawModal.jsx, Modal.jsx
     GroupCode.jsx           그룹코드와 복사 버튼
     Footer.jsx              화면 모드, 문의하기
@@ -93,7 +95,7 @@ src/
     supabase.js, auth.js    서버 연결, 카카오 로그인
     api.js                  DB 호출 모음
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
-    diaries.jsx, useGroup.js, groupCode.js, settings.js
+    diaries.jsx, events.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
     router.jsx, theme.js
 supabase/migrations/        DB 스크립트 (번호순)

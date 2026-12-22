@@ -1,7 +1,8 @@
 import { TEAM_BY_ID } from "../data/teams.js";
-import { focusTeam } from "../lib/schedule.js";
+import { focusTeam, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
+import { countOf, toKst, useEventContext } from "../lib/events.jsx";
 
 function TeamName({ id, dim }) {
   return (
@@ -22,6 +23,29 @@ function StatusBadge({ game }) {
   if (game.status === "time") return <span className="badge">시간 변경 · 원래 {game.from}</span>;
   if (game.status === "added") return <span className="badge">추가 편성</span>;
   return null;
+}
+
+// 그룹의 직관 모임 줄. 모임이 있으면 요약, 없으면 그룹장·매니저에게만 [+ 직관 모임](날짜 카드에서만)
+function EventLine({ game, canAdd }) {
+  const { byGame, isMember, canWrite, openForGame } = useEventContext();
+  const event = game.ghost ? null : byGame[game.k];
+  if (event) {
+    const joined = isMember && event.participants?.some((p) => p.me);
+    const more = isMember ? [toKst(event.meet_at)?.time, event.meet_place].filter(Boolean) : [];
+    return (
+      <button className={`event-line${joined ? " joined" : ""}`} onClick={() => openForGame(game)}>
+        🏟️ <b>직관 {countOf(event)}/{event.capacity}명</b>
+        {joined && <em>참여</em>}
+        {more.length > 0 && <span>{more.join(" · ")}</span>}
+      </button>
+    );
+  }
+  if (!canAdd || !canWrite || game.ghost || game.status === "cancelled" || game.d < todayKey()) return null;
+  return (
+    <button className="event-add" onClick={() => openForGame(game)} aria-label={`${game.a} vs ${game.h} 직관 모임 만들기`}>
+      + 직관 모임
+    </button>
+  );
 }
 
 // canWrite: 아직 안 쓴 경기에 [✏️] 버튼을 보여 줄지(날짜 카드에서 로그인했을 때).
@@ -66,6 +90,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
       </span>
       {!mine && !writable && keepSlot && <span className="row-record empty" />}
       {!inlineMood && recordButton}
+      <EventLine game={game} canAdd={!inlineMood} />
     </li>
   );
 }

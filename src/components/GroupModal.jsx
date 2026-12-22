@@ -114,7 +114,7 @@ export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) 
 
   return (
     <Modal title="그룹 연결" onClose={onClose}>
-      <p className="modal-text">친구들과 같은 달력을 보고, 직관 일정을 함께 정할 수 있어요.</p>
+      <p className="modal-text">친구들과 같은 달력을 보고, 직관 모임을 함께 정할 수 있어요.</p>
       <div className="choice">
         <button className="btn primary" onClick={startCreate}>그룹 생성</button>
         <button className="btn" onClick={startJoin}>그룹 연결</button>

@@ -21,7 +21,7 @@ const MESSAGES = {
   request_not_found: "처리할 가입 신청이 없어요.",
   member_not_found: "멤버를 찾지 못했어요.",
   invalid_value: "값이 올바르지 않아요.",
-  event_not_found: "직관 일정을 찾지 못했어요.",
+  event_not_found: "직관 모임을 찾지 못했어요. 그사이 지워졌을 수 있어요.",
   event_full: "정원이 다 찼어요.",
   capacity_below_participants: "정원을 지금 참여 인원보다 적게 할 수 없어요.",
 };
@@ -116,7 +116,7 @@ export const renameMember = (code, userId, nickname) =>
   rpc("rename_member", { p_code: code, p_user: userId, p_nickname: nickname });
 export const removeMember = (code, userId) => rpc("remove_member", { p_code: code, p_user: userId });
 
-// ── 직관 일정 (화면은 DB 연결 후 함께 설계) ─────────────────────
+// ── 직관 모임 (group_events) ──────────────────────────────────
 export const upsertEvent = (code, { gameKey, capacity, meetAt = null, meetPlace = null, memo = null }) =>
   rpc("upsert_event", {
     p_code: code, p_game_key: gameKey, p_capacity: capacity,
@@ -124,4 +124,5 @@ export const upsertEvent = (code, { gameKey, capacity, meetAt = null, meetPlace 
   });
 export const deleteEvent = (eventId) => rpc("delete_event", { p_event_id: eventId });
 export const joinEvent = (eventId) => rpc("join_event", { p_event_id: eventId });
-export const leaveEvent = (eventId, userId = null) => rpc("leave_event", { p_event_id: eventId, p_user: userId });
+// 참여 취소는 본인만 할 수 있어요(008_events.sql).
+export const leaveEvent = (eventId) => rpc("leave_event", { p_event_id: eventId });
