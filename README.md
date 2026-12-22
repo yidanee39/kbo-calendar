@@ -1,78 +1,47 @@
 # 야구달력 (kbo-calendar)
 
-2027 KBO 리그 정규시즌 10개 구단 경기 일정을 달력으로 보여 주는 모바일 웹사이트입니다. React + Vite로 만들었어요.
+2027 KBO 리그 정규시즌 10개 구단의 경기 일정을 달력으로 보여 주는 모바일 웹사이트예요. React 19 + Vite 7로 만들었어요.
 
-- 구단 여러 개를 함께 고를 수 있어요. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸으로 표시해요
-- 달력 보기와 목록 보기를 바꿀 수 있고, 휴대폰에서는 좌우로 밀어서 달을 넘길 수 있어요
-- 그룹 기능(카카오 로그인, 그룹 생성·연결, 가입 승인)은 코드만 준비돼 있고 서버 연결 전이에요. 지금은 "개발 중입니다" 알림이 떠요
-- 다크 모드를 지원하고, 마지막으로 고른 구단과 보기 방식을 기억해요
+**https://yidanee39.github.io/kbo-calendar/**
+
+## 할 수 있는 일
+
+로그인 없이
+
+- 구단을 하나 또는 여러 개 골라 달력·목록으로 보기. 홈 경기는 색을 채운 칸, 원정 경기(@)는 테두리만 있는 칸
+- 우천취소, 일정 이동, 더블헤더, 추가 편성 확인
+- 그룹코드로 친구들의 그룹 달력 보기
+- 화면 모드(자동·밝게·어둡게) 고르기
+
+카카오로 로그인하면
+
+- 고른 구단과 보기 방식을 계정에 저장해서 다른 기기에서도 똑같이 보기
+- 경기마다 기록 남기기: 기분 이모지, 직관·집관, 좌석, MVP, 내용. 나만 볼 수 있어요
+- 그룹 만들기, 가입 신청과 승인, 멤버 등급과 별명
+
+이름·이메일·프로필 사진은 받지 않고, 카카오의 회원번호로만 회원을 구분해요. 직관 일정(모이는 시간·장소·정원)은 DB만 준비돼 있고 화면은 아직 없어요.
 
 ## 문서
 
-- [docs/DESIGN.md](docs/DESIGN.md): 그룹 기능 설계(테이블, 등급과 권한, 화면 흐름)와 localStorage 키 목록
-- [CLAUDE.md](CLAUDE.md): Claude Code가 이 저장소에서 작업할 때 지키는 규칙
-
-## 서버(Supabase) 연결하기
-
-지금은 `src/lib/supabase.js`의 `BACKEND_READY = false`로 꺼져 있어요. 켤 때:
-
-1. Supabase 프로젝트를 만들고 SQL Editor에서 `supabase/migrations/`의 SQL 파일을 번호순(001 → 002)으로 실행해요
-2. `npm install @supabase/supabase-js`
-3. `.env.example`을 `.env.local`로 복사하고 주소와 anon key를 넣어요 (배포용 값은 GitHub Actions 설정에도 넣어야 해요)
-4. `src/lib/supabase.js`의 `loadClient()` 안 주석을 풀고 `BACKEND_READY`를 `true`로 바꿔요
-5. 카카오 로그인은 Supabase Authentication → Providers → Kakao에서 연결해요
-
-## 일정 변경 (우천취소·일정 이동·추가 편성)
-
-일정 변경은 별도 공개 저장소 `yidanee39/kbo-calendar-data`의 `changes.json`에 있고, 사이트가 열릴 때 받아서 반영해요.
-`https://yidanee39.github.io/kbo-calendar/admin`에서 깃허브 토큰으로 고칠 수 있어요. 자세한 내용은 `docs/DESIGN.md` 10장.
+- [docs/DESIGN.md](docs/DESIGN.md): 설계. 테이블, 등급과 권한, 화면 흐름, localStorage 키, 일정 변경 방식
+- [CLAUDE.md](CLAUDE.md): 작업 규칙. 브랜치, 커밋과 PR, 코드 규칙
+- [brand/README.md](brand/README.md): 로고 원본
 
 ## 실행
 
 ```bash
 npm install
-npm run dev      # 개발 서버 (http://localhost:5173/kbo-calendar/)
-npm run build    # dist/ 폴더에 배포용 파일 생성
+npm run dev      # http://localhost:5173/kbo-calendar/
+npm run build    # dist/
 ```
 
-## 구조
+## 배포
 
-```
-src/
-  App.jsx                 주소에 따라 화면 고르기, 로그인 상태, 모달
-  pages/
-    HomePage.jsx          개인 모드 (/kbo-calendar/), "계정에 저장할까요?" 알림
-    GroupPage.jsx         그룹 화면 (/kbo-calendar/{코드}), 가입 신청
-    ManagePage.jsx        멤버 관리 (/kbo-calendar/{코드}/manage)
-    MessagePage.jsx       없는 그룹·준비 중 안내
-  components/
-    Header.jsx            상단 바 (그룹 연결, 로그인 버튼)
-    CalendarView.jsx      구단 칩 + 달력/목록 (개인·그룹 공용)
-    GroupModal.jsx        그룹 생성 / 그룹 연결
-    LoginModal.jsx        카카오 로그인 + 로그인 유지
-    Modal.jsx             공용 모달
-    TeamChips.jsx, MonthNav.jsx, Calendar.jsx, DayDetail.jsx, MonthList.jsx, GameRow.jsx, Notice.jsx
-  data/
-    games.json            경기 일정
-    teams.js              구단 이름, 색, 구장
-  lib/
-    supabase.js           서버 연결 스위치(BACKEND_READY), 로그인 유지 저장소
-    api.js                DB 함수 호출 모음
-    auth.js               로그인 상태, 카카오 로그인
-    usePersonalSettings.js 개인 설정: 기기 저장 ↔ 계정 저장
-    useGroup.js           그룹 데이터 불러오기
-    router.jsx            주소 읽기, 이동
-    storage.js            kbo-calendar: 접두사 localStorage 도우미
-    settings.js, groupCode.js, schedule.js, useStoredState.js
-supabase/migrations/001_init.sql   테이블, 권한(RLS), DB 함수
-public/                           파비콘, 홈 화면 아이콘, 링크 미리보기 이미지
-brand/                            로고 원본과 카카오톡 채널 프로필 이미지 (brand/README.md)
-```
+`main`에 머지되면 `.github/workflows/deploy.yml`이 빌드해서 GitHub Pages에 올려요. 작업은 `develop`에서 하고 PR로 머지해요.
 
-## 데이터
+## 일정 데이터
 
-`src/data/games.json`에는 KBO가 2026년 12월 18일 발표한 2027 정규시즌 일정(3월 20일~8월 29일, 675경기)이 들어 있어요.
-남은 45경기(구단당 9경기)는 KBO가 시즌 중에 편성하면 같은 형식으로 추가하면 돼요.
+기본 일정은 `src/data/games.json`이에요. KBO가 2026년 12월 18일에 발표한 675경기(3월 20일~8월 29일)가 들어 있고, 남은 45경기는 시즌 중에 편성돼요.
 
 ```json
 {"d":"2027-03-20","t":"14:00","a":"한화","h":"LG","s":"잠실"}
@@ -80,10 +49,56 @@ brand/                            로고 원본과 카카오톡 채널 프로필
 
 `d` 날짜, `t` 시작 시각, `a` 원정팀, `h` 홈팀, `s` 구장
 
-## 배포 (GitHub Pages)
+취소·이동·추가 편성은 이 파일을 고치지 않고 공개 저장소 `yidanee39/kbo-calendar-data`의 `changes.json`에 적어요. 관리 페이지(`/kbo-calendar/admin`)에서 깃허브 토큰으로 고칠 수 있어요([DESIGN 10장](docs/DESIGN.md)).
 
-`main` 브랜치에 올라가면 `.github/workflows/deploy.yml`이 자동으로 빌드해서 배포해요.
-처음 한 번만 저장소 Settings → Pages → Source를 **GitHub Actions**로 지정해 주세요.
-배포 주소는 `https://yidanee39.github.io/kbo-calendar/`예요.
+## 서버(Supabase) 새로 만들 때
 
-일정과 경기 시각은 바뀔 수 있으니 [KBO 공식 사이트](https://www.koreabaseball.com/Schedule/Schedule.aspx)에서도 확인하세요.
+지금 서버는 이미 연결돼 있어요. 다른 프로젝트로 옮기거나 처음부터 다시 만들 때만 필요해요.
+
+1. Supabase 프로젝트를 만들고 SQL Editor에서 `supabase/migrations/`의 파일을 **001부터 번호순으로 모두** 실행해요.
+2. `.env`의 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 새 값으로 바꿔요. 공개돼도 되는 키(publishable)만 넣어요. secret 키는 절대 넣지 않아요.
+3. 카카오 개발자 사이트에서 카카오 로그인을 켜고, Redirect URI에 `https://<프로젝트 ID>.supabase.co/auth/v1/callback`을 넣어요. 동의항목은 모두 "사용 안 함"이에요.
+4. Supabase `Authentication`의 Kakao에 REST API 키와 Client Secret을 넣고 **Allow users without an email**을 켜요. URL Configuration에 사이트 주소와 `http://localhost:5173/kbo-calendar/`를 넣어요.
+5. 카카오 어드민 키는 Supabase `Vault`에 `kakao_admin_key`라는 이름으로 넣어요. 회원 탈퇴 때 카카오 연결을 끊는 데 써요. 저장소에는 넣지 않아요.
+6. DB 시간을 한국 시간으로 보고 싶으면 `alter database postgres set timezone to 'Asia/Seoul';`을 실행해요.
+
+서버를 끄려면 `src/lib/supabase.js`의 `BACKEND_READY`를 `false`로 바꿔요. 로그인과 그룹 버튼이 "개발 중입니다" 알림으로 바뀌고 달력은 그대로 쓸 수 있어요.
+
+## 구조
+
+```
+src/
+  App.jsx                   주소에 따라 화면 고르기, 로그인 상태, 창 띄우기
+  pages/
+    HomePage.jsx            내 달력 (/kbo-calendar/), 기기 설정 옮기기
+    GroupPage.jsx           그룹 달력 (/{코드}), 가입 신청
+    ManagePage.jsx          멤버 관리 (/{코드}/manage)
+    DiaryPage.jsx           경기기록 모아 보기 (/record)
+    AdminPage.jsx           일정 변경 관리 (/admin)
+    MessagePage.jsx         없는 그룹 등 안내
+  components/
+    Header.jsx              상단 바
+    AccountMenu.jsx         ☰ 메뉴
+    CalendarView.jsx        구단 선택 + 달력/목록 (내 달력·그룹 공용)
+    TeamChips.jsx, MonthNav.jsx, Calendar.jsx, MonthList.jsx, DayDetail.jsx, GameRow.jsx, Notice.jsx
+    DiaryModal.jsx          기록 창
+    LoginModal.jsx, GroupModal.jsx, NicknameModal.jsx, WithdrawModal.jsx, Modal.jsx
+    GroupCode.jsx           그룹코드와 복사 버튼
+    Footer.jsx              화면 모드, 문의하기
+  data/
+    games.json, teams.js, moods.js
+  lib/
+    schedule.js             일정 계산, 일정 변경 반영, 더블헤더
+    changes.js, github.js   changes.json 받기·검사, 관리 페이지에서 저장하기
+    supabase.js, auth.js    서버 연결, 카카오 로그인
+    api.js                  DB 호출 모음
+    usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
+    diaries.jsx, useGroup.js, groupCode.js, settings.js
+    storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
+    router.jsx, theme.js, modalViewport.js
+supabase/migrations/        DB 스크립트 (번호순)
+public/                     아이콘, 링크 미리보기 이미지
+brand/                      로고 원본
+```
+
+경기 일정과 시각은 바뀔 수 있으니 [KBO 공식 사이트](https://www.koreabaseball.com/Schedule/Schedule.aspx)에서도 확인하세요.
