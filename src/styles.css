@@ -190,6 +190,12 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   max-height: 100%; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
   padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
+/* 터치 기기: 창을 고정하지 않고 페이지 내용으로 놓고, 뒤 페이지를 고정해요(src/lib/pageSheet.js) */
+.sheet-open body { padding-bottom: 0; }
+.sheet-open #root { position: fixed; inset: 0; overflow: hidden; }
+.sheet-open .modal-backdrop { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; }
+.sheet-open .modal { max-height: none; overflow: visible; }
+.sheet-open .modal-body { overflow: visible; grid-template-columns: minmax(0, 1fr); }
 .modal h2 { margin: 0; font-size: 18px; }
 .modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .modal-head h2 { flex: 1; }

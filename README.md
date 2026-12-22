@@ -102,6 +102,7 @@ src/
     usePersonalSettings.js  내 구단·보기 (로그인 중엔 계정, 아니면 기기)
     diaries.jsx, events.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
+    pageSheet.js            터치 기기에서 창을 고정하지 않고 띄우기
     shareCard.js            직관 카드 계산과 그리기
     food.js, router.jsx, theme.js
 scripts/fetch-results.mjs   경기 결과를 API에서 받기 (준비 중, 데이터 저장소의 Actions가 실행)
