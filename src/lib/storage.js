@@ -27,3 +27,17 @@ export function removeLocal(key, store = globalThis.localStorage) {
     /* storage blocked */
   }
 }
+
+// 회원 탈퇴할 때: 이 기기에 남은 내 구단·보기와 그룹 사본을 지워요.
+// 화면 모드(theme), 일정 변경 사본(changes), 관리 토큰은 회원 정보가 아니라서 남겨요.
+export function clearMemberData(store = globalThis.localStorage) {
+  try {
+    Object.keys(store)
+      .filter((k) => k.startsWith(STORAGE_PREFIX))
+      .map((k) => k.slice(STORAGE_PREFIX.length))
+      .filter((k) => ["teams", "view", "groups", "remember-me"].includes(k) || k.startsWith("group:"))
+      .forEach((k) => removeLocal(k, store));
+  } catch {
+    /* storage blocked */
+  }
+}
