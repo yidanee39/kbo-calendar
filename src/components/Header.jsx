@@ -1,10 +1,11 @@
 import { YEAR } from "../lib/schedule.js";
 import { BACKEND_READY } from "../lib/supabase.js";
-import { devAlert, signOut } from "../lib/auth.js";
+import { devAlert } from "../lib/auth.js";
+import AccountMenu from "./AccountMenu.jsx";
 import { BASE, Link, pathFor, useRoute } from "../lib/router.jsx";
 
 // 상단 바. subtitle이 있으면 그룹 이름 등을 보여 줘요.
-export default function Header({ user, subtitle, onGroup, onLogin }) {
+export default function Header({ user, subtitle, onGroup, onLogin, onWithdraw }) {
   const onRecords = useRoute().name === "diary";
   return (
     <header>
@@ -29,7 +30,7 @@ export default function Header({ user, subtitle, onGroup, onLogin }) {
             ))}
           <button className="head-btn" onClick={() => (BACKEND_READY ? onGroup() : devAlert())}>그룹 연결</button>
           {user ? (
-            <button className="head-btn" onClick={() => signOut()}>로그아웃</button>
+            <AccountMenu onWithdraw={onWithdraw} />
           ) : (
             <button className="head-btn" onClick={() => (BACKEND_READY ? onLogin() : devAlert())}>로그인</button>
           )}

@@ -200,7 +200,7 @@ erDiagram
 ## 4. 보안
 
 - 모든 테이블에 RLS를 켜고 2장의 권한표를 DB에서 강제해요. 화면에서 버튼을 숨기는 것만으로는 막지 않아요.
-- 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`.
+- 쓰기는 DB 함수(security definer)로만 해요: `create_group`, `request_join`, `decide_join`, `change_level`, `remove_member`, `set_state`, `upsert_event`, `delete_event`, `join_event`, `leave_event`, `delete_my_account`.
 - 비로그인 조회는 `get_group(code)` 함수로만 받아요. 코드를 모르면 그룹 목록을 훑어볼 수 없어요.
 - 그룹코드: **6자리**, 헷갈리는 글자(0, O, 1, I, L)를 뺀 대문자와 숫자 31종(`23456789ABCDEFGHJKMNPQRSTUVWXYZ`)으로 서버에서 만들어요(약 8.9억 가지). 겹치면 다시 만들고, 입력은 대소문자를 구분하지 않아요.
   - 자릿수는 `create_group` 안의 상수 하나예요. 컬럼은 `varchar(8)`이고 6~8자리를 모두 받아들이므로, 나중에 8자리로 바꿔도 기존 6자리 코드는 그대로 쓸 수 있어요.
@@ -242,6 +242,16 @@ erDiagram
 - 로그인 안내 아래에 "🔒 개인정보는 저장하지 않아요" 상자: 카카오에서는 회원을 구분하는 번호만 받고 이름·이메일·프로필 사진·전화번호는 저장하지 않는다고 알려요.
   - Supabase는 카카오가 준 닉네임·사진·이메일을 로그인 기록(auth.users, auth.identities)에 남기므로, `003_privacy.sql`의 트리거가 저장 직전에 회원번호(sub, provider_id)와 iss만 남기고 지워요. 로그인할 때마다 다시 지워요.
   - 로그인 요청에는 동의항목(scope)을 빈 값으로 보내요(`src/lib/auth.js`). Supabase가 붙이는 scope를 그대로 두면, 이미 가입한 사람이 다시 로그인할 때 카카오가 "추가 동의 요청"으로 보고 선택 항목을 **필수**로 표시해요.
+
+### ☰ 메뉴와 회원 탈퇴
+
+헤더 버튼은 로그인 전 `[그룹 연결] [로그인]`, 로그인 후 `[기록] [그룹 연결] [☰]`이에요. 자주 쓰는 [기록]은 메뉴에 넣지 않아요. 화면 모드와 문의하기는 비로그인 사용자도 써야 해서 페이지 맨 아래에 그대로 둬요.
+
+- ☰ 안: 내 달력 · 내 그룹(승인된 그룹과 승인 대기) · 로그아웃 · 맨 아래에 작게 **회원 탈퇴**. 내 그룹은 메뉴를 열 때마다 `my_groups()`로 받아요.
+- 회원 탈퇴는 무엇이 지워지는지 보여 주고 한 번 더 확인해요. DB 함수 `delete_my_account()`(`005_account.sql`)가 로그인한 본인만 지워요.
+  - `auth.users`에서 지워서 profiles, 개인 설정, 경기기록, 가입 정보, 참여 신청이 함께 지워져요. `profiles`만 지우면 다시 로그인해도 새로 생기지 않으니 직접 지우지 마세요.
+  - 그룹장이면 등급이 가장 높은(같으면 먼저 들어온) 멤버에게 넘기고, 승인된 멤버가 없으면 그룹을 지워요.
+  - 카카오와의 연결은 끊지 않아요(끊으려면 관리자 키를 쓰는 서버가 필요해요). 탈퇴 창에서 카카오계정의 '연결된 서비스 관리'를 안내해요.
 
 ### 개인 설정이 저장되는 곳 (`/kbo-calendar/`)
 

@@ -11,6 +11,7 @@ import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import GroupModal from "./components/GroupModal.jsx";
 import LoginModal from "./components/LoginModal.jsx";
+import WithdrawModal from "./components/WithdrawModal.jsx";
 import DiaryModal from "./components/DiaryModal.jsx";
 import DiaryPage from "./pages/DiaryPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
@@ -30,6 +31,7 @@ export default function App() {
   const [groupOpen, setGroupOpen] = useState(false);
   const [login, setLogin] = useState(null); // 로그인 창에 보여 줄 안내 문구, null이면 닫힘
   const [title, setTitle] = useState(null);
+  const [withdrawing, setWithdrawing] = useState(false);
   const diaries = useDiaries(auth.user);
   const [, setScheduleVersion] = useState(0);
 
@@ -62,7 +64,7 @@ export default function App() {
 
   return (
     <DiaryContext.Provider value={diaryContext}>
-      <Header user={auth.user} subtitle={title} onGroup={() => setGroupOpen(true)} onLogin={() => setLogin("")} />
+      <Header user={auth.user} subtitle={title} onGroup={() => setGroupOpen(true)} onLogin={() => setLogin("")} onWithdraw={() => setWithdrawing(true)} />
 
       {route.name === "home" && <HomePage personal={personal} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} />}
@@ -81,6 +83,9 @@ export default function App() {
         />
       )}
       {login !== null && <LoginModal reason={login} onClose={() => setLogin(null)} />}
+      {withdrawing && auth.user && (
+        <WithdrawModal recordCount={Object.keys(diaries.byGame).length} onClose={() => setWithdrawing(false)} />
+      )}
       {diaryGame && (
         <DiaryModal
           key={gameKeyOf(diaryGame)}

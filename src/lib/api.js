@@ -89,6 +89,12 @@ export async function deleteDiary(userId, gameKey) {
   if (error) throw error;
 }
 
+// ── 내 계정 (005_account.sql) ──────────────────────────────────
+// 내가 들어간 그룹: [{ code, name, status: "approved" | "pending", level }]
+export const myGroups = async () => (await rpc("my_groups")) ?? [];
+// 회원 탈퇴. 로그인한 본인만 지울 수 있어요.
+export const deleteMyAccount = () => rpc("delete_my_account");
+
 // ── 그룹 ──────────────────────────────────────────────────────
 // 없는 그룹이면 null
 export const getGroup = (code) => rpc("get_group", { p_code: code });

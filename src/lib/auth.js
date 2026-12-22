@@ -77,7 +77,8 @@ export async function signInWithKakao(remember) {
   });
 }
 
-export async function signOut() {
+// local: 탈퇴한 뒤처럼 서버에 계정이 없을 때, 이 기기의 세션만 지워요.
+export async function signOut({ local = false } = {}) {
   const sb = await getSupabase();
-  await sb?.auth.signOut();
+  await sb?.auth.signOut(local ? { scope: "local" } : undefined);
 }
