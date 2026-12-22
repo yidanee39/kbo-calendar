@@ -30,14 +30,11 @@ export default function DiaryModal({ game, myTeams, existing, onSave, onDelete, 
 
   const save = async (e) => {
     e.preventDefault();
-    // 모든 항목이 필수예요. 빠진 항목을 한 번에 알려 줘요(좌석·응원한 팀은 직관일 때만).
+    // 기분과 직관/집관, 직관이면 응원한 팀까지만 필수예요. 빠진 항목을 한 번에 알려 줘요.
     const missing = [
       !form.mood && "오늘의 기분",
       !form.watched && "어디서 봤나요 (직관/집관)",
-      form.watched === "stadium" && !form.seat.trim() && "좌석",
       form.watched === "stadium" && !form.cheer && "응원한 팀",
-      !form.mvp.trim() && "오늘의 MVP",
-      !form.content.trim() && "기록 내용",
     ].filter(Boolean);
     if (missing.length) {
       alert(`아래 항목을 입력해 주세요.\n\n${missing.map((m) => `· ${m}`).join("\n")}`);
@@ -51,10 +48,10 @@ export default function DiaryModal({ game, myTeams, existing, onSave, onDelete, 
         game_date: game.d,
         mood: form.mood,
         watched: form.watched,
-        seat: form.watched === "stadium" ? form.seat.trim() : null,
+        seat: form.watched === "stadium" ? form.seat.trim() || null : null,
         cheer_team: form.watched === "stadium" ? form.cheer : null,
-        mvp: form.mvp.trim(),
-        content: form.content.trim(),
+        mvp: form.mvp.trim() || null,
+        content: form.content.trim() || null,
       });
       onClose();
     } catch (err) {
@@ -154,19 +151,19 @@ export default function DiaryModal({ game, myTeams, existing, onSave, onDelete, 
 
         {form.watched === "stadium" && (
           <label>
-            <span>좌석<span className="req">*</span></span>
+            <span>좌석 <span className="opt">선택</span></span>
             <input value={form.seat} onChange={(e) => set({ seat: e.target.value })} maxLength={50} placeholder="예: 1루 응원석 210블록" />
           </label>
         )}
 
         <label>
-          <span>오늘의 MVP<span className="req">*</span></span>
+          <span>오늘의 MVP <span className="opt">선택</span></span>
           <input value={form.mvp} onChange={(e) => set({ mvp: e.target.value })} maxLength={20} placeholder="선수 이름" />
         </label>
 
         <label>
           <span className="label-row">
-            <span>기록<span className="req">*</span></span> <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
+            <span>기록 <span className="opt">선택</span></span> <span className="opt">{form.content.length}/{MAX_CONTENT}</span>
           </span>
           <textarea
             value={form.content}
