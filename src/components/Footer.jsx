@@ -37,6 +37,7 @@ export default function Footer() {
       ) : (
         <button className="link-btn" onClick={devAlert}>문의하기</button>
       )}
+      <p className="footer-note">개인이 만든 비영리·비공식 사이트예요. KBO 및 구단과 관련이 없어요.</p>
     </footer>
   );
 }
