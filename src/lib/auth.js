@@ -55,7 +55,8 @@ function reportLoginError() {
 }
 
 // 카카오 로그인. 로그인 유지 체크 상태를 먼저 저장한 뒤 카카오 페이지로 이동해요.
-export async function signInWithKakao(remember) {
+// returnTo: 로그인 뒤 돌아올 주소. 없으면 지금 화면으로 돌아와요.
+export async function signInWithKakao(remember, returnTo = null) {
   setRememberMe(remember);
   if (!BACKEND_READY) {
     devAlert();
@@ -69,7 +70,7 @@ export async function signInWithKakao(remember) {
   await sb.auth.signInWithOAuth({
     provider: "kakao",
     options: {
-      redirectTo: location.href.split("?")[0],
+      redirectTo: returnTo ? location.origin + returnTo : location.href.split("?")[0],
       // Supabase는 닉네임·사진·이메일 동의항목(scope)을 늘 붙여 보내요. 그러면 이미 가입한 사람이
       // 다시 로그인할 때 선택 항목이 "필수"로 표시되고, "사용 안 함"인 항목은 KOE205 오류가 나요.
       // 빈 값으로 덮어써서 막아요.

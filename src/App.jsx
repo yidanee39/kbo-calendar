@@ -7,7 +7,7 @@ import { applyChanges, gameKeyOf } from "./lib/schedule.js";
 import { cachedChanges, fetchChanges } from "./lib/changes.js";
 import { applyResults, cachedResults, fetchResults } from "./lib/results.js";
 import { usePersonalSettings } from "./lib/usePersonalSettings.js";
-import { useRoute } from "./lib/router.jsx";
+import { pathFor, useRoute } from "./lib/router.jsx";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import GroupModal from "./components/GroupModal.jsx";
@@ -33,7 +33,7 @@ export default function App() {
   const auth = useAuth();
   const personal = usePersonalSettings(auth);
   const [groupOpen, setGroupOpen] = useState(false);
-  const [login, setLogin] = useState(null); // 로그인 창에 보여 줄 안내 문구, null이면 닫힘
+  const [login, setLogin] = useState(null); // 로그인 창 { reason: 안내 문구, returnTo: 로그인 뒤 갈 주소(없으면 지금 화면) }, null이면 닫힘
   const [title, setTitle] = useState(null);
   // 지금 화면에 보이는 구단·보기([저장] 전 선택 포함). 그룹을 만들 때 처음 설정으로 써요.
   const shown = useRef(null);
@@ -58,9 +58,9 @@ export default function App() {
   }, []);
   const [diaryGame, setDiaryGame] = useState(null); // 기록 창을 연 경기
 
-  const needLogin = useCallback((reason) => {
+  const needLogin = useCallback((reason = "", returnTo = null) => {
     setGroupOpen(false);
-    setLogin(reason ?? "");
+    setLogin({ reason, returnTo });
   }, []);
 
   const pageProps = { user: auth.user, checking: auth.checking, onNeedLogin: needLogin, onTitle: setTitle };
@@ -78,7 +78,15 @@ export default function App() {
 
   return (
     <DiaryContext.Provider value={diaryContext}>
-      <Header user={auth.user} subtitle={title} onGroup={() => setGroupOpen(true)} onLogin={() => setLogin("")} onWithdraw={() => setWithdrawing(true)} />
+      <Header
+        user={auth.user}
+        checking={auth.checking}
+        subtitle={title}
+        onGroup={() => setGroupOpen(true)}
+        onLogin={() => needLogin()}
+        onCardLogin={() => needLogin("직관 카드는 로그인 후 만들 수 있어요.", pathFor({ name: "card" }))}
+        onWithdraw={() => setWithdrawing(true)}
+      />
 
       {route.name === "home" && <HomePage personal={personal} onShown={onShown} />}
       {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} onShown={onShown} />}
@@ -98,7 +106,7 @@ export default function App() {
           onClose={() => setGroupOpen(false)}
         />
       )}
-      {login !== null && <LoginModal reason={login} onClose={() => setLogin(null)} />}
+      {login !== null && <LoginModal {...login} onClose={() => setLogin(null)} />}
       {withdrawing && auth.user && (
         <WithdrawModal recordCount={Object.keys(diaries.byGame).length} onClose={() => setWithdrawing(false)} />
       )}

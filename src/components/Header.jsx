@@ -5,7 +5,7 @@ import MainMenu from "./MainMenu.jsx";
 import { BASE, Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
 
 // 상단 바. subtitle이 있으면 그룹 이름 등을 보여 줘요.
-export default function Header({ user, subtitle, onGroup, onLogin, onWithdraw }) {
+export default function Header({ user, checking, subtitle, onGroup, onLogin, onCardLogin, onWithdraw }) {
   const route = useRoute();
   const onRecords = route.name === "diary";
   // 그룹에서 [내 기록]으로 왔으면 [달력]을 누를 때 그 그룹으로 돌아가요.
@@ -33,7 +33,7 @@ export default function Header({ user, subtitle, onGroup, onLogin, onWithdraw })
             ))}
           <button className="head-btn" onClick={() => (BACKEND_READY ? onGroup() : devAlert())}>그룹 연결</button>
           {!user && <button className="head-btn" onClick={() => (BACKEND_READY ? onLogin() : devAlert())}>로그인</button>}
-          <MainMenu user={user} onWithdraw={onWithdraw} />
+          <MainMenu user={user} checking={checking} onCardLogin={() => (BACKEND_READY ? onCardLogin() : devAlert())} onWithdraw={onWithdraw} />
         </div>
       </div>
     </header>

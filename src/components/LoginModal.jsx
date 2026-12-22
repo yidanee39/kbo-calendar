@@ -3,14 +3,14 @@ import Modal from "./Modal.jsx";
 import { signInWithKakao } from "../lib/auth.js";
 import { getRememberMe } from "../lib/supabase.js";
 
-// 카카오 로그인 + 로그인 유지 체크박스
-export default function LoginModal({ reason, onClose }) {
+// 카카오 로그인 + 로그인 유지 체크박스. returnTo: 로그인 뒤 갈 주소(없으면 지금 화면)
+export default function LoginModal({ reason, returnTo, onClose }) {
   const [remember, setRemember] = useState(getRememberMe);
 
   return (
     <Modal title="로그인" onClose={onClose}>
       {reason && <p className="modal-text">{reason}</p>}
-      <button className="btn kakao" onClick={() => signInWithKakao(remember)}>
+      <button className="btn kakao" onClick={() => signInWithKakao(remember, returnTo)}>
         카카오로 로그인
       </button>
       <label className="check">
