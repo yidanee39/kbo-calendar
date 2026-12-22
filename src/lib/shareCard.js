@@ -7,14 +7,29 @@ import { GAME_BY_KEY, YEAR, monthOf } from "./schedule.js";
 
 export const ALL_SEASON = "all";
 export const MAX_LINE = 50; // 카드에 넣는 한 줄의 글자 수. 두 줄에 다 들어가는 길이
-const MIN_GAMES = 3; // 승패가 난 경기가 이보다 적으면 판독하지 않아요
+const MIN_GAMES = 3; // 승패가 난 경기가 이보다 적으면 승률 대신 1~2경기용 판독을 써요
 
-// 승률(무승부 제외)로 정하는 판독 결과
-export function verdictOf({ win, lose, rate }) {
-  if (win + lose < MIN_GAMES) return { emoji: "🔍", title: "승요 판독 보류", sub: `승패가 난 직관 ${MIN_GAMES}경기부터 판독해요` };
-  if (rate >= 60) return { emoji: "🧚", title: "인간 승리요정", sub: "이 사람은 꼭 데려가세요" };
-  if (rate >= 40) return { emoji: "🍗", title: "반반 치킨", sub: "이길지 질지 아무도 몰라요" };
-  return { emoji: "😭", title: "눈물의 직관러", sub: "그래도 다음 경기에 또 갑니다" };
+const verdict = (emoji, title, sub) => ({ emoji, title, sub });
+
+// 판독 결과 14가지 중 하나. 위에서부터 먼저 맞는 것을 써요. 승률은 무승부를 뺀 값이에요.
+export function verdictOf({ win, draw, lose, rate }) {
+  if (draw >= 3 && draw > win && draw > lose) return verdict("🕊️", "평화주의자", "싸우지 말고 사이좋게");
+  const games = win + lose;
+  if (games === 0) return verdict("🔍", "승요 판독 보류", "첫 결과를 기다리는 중");
+  if (games < MIN_GAMES) {
+    if (lose === 0) return verdict("🐣", "승요 꿈나무", "시작이 아주 좋아요");
+    if (win === 0) return verdict("🩹", "액땜 완료", "이제 이길 일만 남았어요");
+    return verdict("🪙", "동전 던지기", "다음 경기가 진짜예요");
+  }
+  if (lose === 0) return verdict("👑", "무패의 전설", "구단에서 모셔 가야 할 분");
+  if (win === 0) return verdict("🌧️", "먹구름을 부르는 자", "이쯤 되면 사랑입니다");
+  if (rate >= 80) return verdict("🧚", "인간 승리요정", "이 사람은 꼭 데려가세요");
+  if (rate >= 65) return verdict("🍀", "걸어 다니는 네잎클로버", "같이 가면 이길 것 같아요");
+  if (rate >= 55) return verdict("😎", "은근한 승요", "티는 안 내지만 꽤 이겨요");
+  if (rate >= 45) return verdict("🍗", "반반 치킨", "이길지 질지 아무도 몰라요");
+  if (rate >= 35) return verdict("🎢", "희망고문 전문", "이길 듯 말 듯 오늘도 갑니다");
+  if (rate >= 20) return verdict("😭", "눈물의 직관러", "그래도 다음 경기에 또 갑니다");
+  return verdict("🧂", "소금 뿌리고 입장", "이긴 날을 똑똑히 기억해요");
 }
 
 // 직관 기록만, 최신순. 옮겨진 경기는 지금 날짜로 봐요.
@@ -118,7 +133,10 @@ export function drawCard(canvas, data) {
   const shift = Math.round((660 - panelH) / 2);
 
   text(data.verdict.emoji, W / 2, 330 + shift, 170);
-  text(data.verdict.title, W / 2, 466 + shift, 92, { weight: 800 });
+  // 긴 판독 이름은 카드 폭에 맞게 글자를 줄여요.
+  ctx.font = `800 92px ${family}`;
+  const titleSize = Math.min(92, Math.floor((92 * (W - 160)) / ctx.measureText(data.verdict.title).width));
+  text(data.verdict.title, W / 2, 466 + shift, titleSize, { weight: 800 });
   text(data.verdict.sub, W / 2, 536 + shift, 36, { color: "rgba(255,255,255,.88)" });
 
   // 흰 판
