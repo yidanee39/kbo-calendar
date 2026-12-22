@@ -1,4 +1,4 @@
-// 서버(Supabase) 호출을 모아 둔 곳. 함수 이름은 supabase/migrations/001_init.sql의 DB 함수와 같아요.
+// 서버(Supabase) 호출을 모아 둔 곳. 함수 이름은 supabase/migrations/의 DB 함수와 같아요.
 // 서버가 꺼져 있으면(BACKEND_READY = false) 모든 호출이 NotReadyError를 던져요.
 import { getSupabase } from "./supabase.js";
 

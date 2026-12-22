@@ -5,7 +5,7 @@ import { BACKEND_READY } from "../lib/supabase.js";
 import { outcomeFor, resultOf, stadiumRecord } from "../lib/results.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 
-// 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요.
+// 경기기록 모아 보기 (/kbo-calendar/record). 구단 칩과 상관없이 내 기록을 모두 보여 줘요. 직관 승률은 lib/results.js가 계산해요.
 export default function DiaryPage({ user, loaded, onNeedLogin }) {
   const { byGame, openForGame } = useDiaryContext();
 

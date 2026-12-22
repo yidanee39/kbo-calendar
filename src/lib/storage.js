@@ -28,8 +28,8 @@ export function removeLocal(key, store = globalThis.localStorage) {
   }
 }
 
-// 회원 탈퇴할 때: 이 기기에 남은 내 구단·보기와 그룹 사본을 지워요.
-// 화면 모드(theme), 일정 변경 사본(changes), 관리 토큰은 회원 정보가 아니라서 남겨요.
+// 회원 탈퇴할 때: 이 기기에 남은 내 구단·보기, 로그인 유지 체크, 그룹 사본을 지워요.
+// 화면 모드(theme), 일정 변경·경기 결과 사본(changes, results), 관리 토큰(admin-token)은 회원 정보가 아니라서 남겨요.
 export function clearMemberData(store = globalThis.localStorage) {
   try {
     Object.keys(store)

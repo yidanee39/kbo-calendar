@@ -6,7 +6,8 @@ import { deleteEvent, errorMessage, joinEvent, leaveEvent, upsertEvent } from ".
 
 const titleOf = (g) => `${formatDate(g.d).text} ${g.a} vs ${g.h}${g.dh ? ` DH${g.dh}` : ""}`;
 
-// 직관 모임 보기·참여·만들기·고치기 (그룹 화면).
+// 직관 모임 보기·참여·만들기·고치기 (그룹 화면). 규칙은 docs/DESIGN.md 11장.
+// 참여는 경기 시작 전까지, 참여 취소는 본인만 할 수 있어요.
 // event: 이 경기의 모임. 없으면 바로 만들기 화면이에요.
 // onChanged: 서버 값이 바뀐 뒤 그룹을 다시 불러와요.
 export default function EventModal({ code, game, event, isMember, isPending, canWrite, onJoinGroup, onChanged, onClose }) {

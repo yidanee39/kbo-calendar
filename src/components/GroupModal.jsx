@@ -8,7 +8,7 @@ import { describeSettings } from "../lib/settings.js";
 import { navigate, pathFor } from "../lib/router.jsx";
 
 // [그룹 생성 / 그룹 연결]
-// 연결은 로그인 없이 돼요(보기 전용으로 들어감). 생성은 로그인이 필요해요.
+// 연결은 로그인 없이 돼요(보기 전용으로 들어감). 생성은 로그인이 필요하고, 그룹장인 그룹이 5개면 막아요.
 export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) {
   const [mode, setMode] = useState(null); // null | "create" | "join"
   const [code, setCode] = useState("");
@@ -25,7 +25,7 @@ export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) 
     let alive = true;
     myGroups()
       .then((list) => alive && setOwned(list.filter((g) => g.level === 1).length))
-      .catch(() => {}); // 못 불러와도 만들 수 있어요. 5개가 넘으면 서버가 막아요
+      .catch(() => {}); // 못 불러와도 만들 수 있어요. 이미 5개면 서버가 막아요
     return () => {
       alive = false;
     };

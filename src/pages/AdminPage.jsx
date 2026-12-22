@@ -5,7 +5,7 @@ import { applyChanges, buildGames, formatDate, hasSameMatchup, todayKey } from "
 import { RESULTS_PATH, applyResults, sanitizeResults } from "../lib/results.js";
 import { checkRepo, forgetToken, loadToken, readDataFile, saveToken, writeDataFile } from "../lib/github.js";
 
-// 일정 관리 (/kbo-calendar/admin). 화면 어디에도 링크가 없고, 깃허브 토큰이 있어야 저장할 수 있어요.
+// 일정 변경과 경기 결과 관리 (/kbo-calendar/admin). 화면 어디에도 링크가 없고, 깃허브 토큰이 있어야 저장할 수 있어요.
 const HOME_PARK = { LG: "잠실", 두산: "잠실", SSG: "문학", 삼성: "대구", NC: "창원", KT: "수원", 롯데: "사직", KIA: "광주", 한화: "대전", 키움: "고척" };
 const md = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 

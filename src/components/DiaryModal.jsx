@@ -6,7 +6,7 @@ import { errorMessage } from "../lib/api.js";
 
 const MAX_CONTENT = 1000;
 
-// 경기기록 쓰기·고치기. 경기당 하나예요.
+// 경기기록 쓰기·고치기. 경기당 하나이고 나만 볼 수 있어요.
 // existing: 이 경기에 써 둔 기록(없으면 null)
 // myTeams: 내 달력에서 고른 구단. 이 경기의 한 팀만 들어 있으면 응원한 팀으로 미리 골라 둬요.
 export const NEUTRAL = "none"; // 응원한 팀 없음(중립)

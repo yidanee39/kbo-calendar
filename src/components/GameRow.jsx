@@ -26,7 +26,8 @@ function StatusBadge({ game }) {
   return null;
 }
 
-// 그룹의 직관 모임 줄. 모임이 있으면 요약, 없으면 그룹장·매니저에게만 [+ 직관 모임](날짜 카드에서만)
+// 그룹의 직관 모임 줄. 모임이 있으면 요약, 없으면 그룹장·매니저에게만 [+ 직관 모임](날짜 카드에서만).
+// 취소됐거나 이미 시작한 경기에는 새로 만들 수 없어요.
 function EventLine({ game, canAdd }) {
   const { byGame, isMember, canWrite, openForGame } = useEventContext();
   const event = game.ghost ? null : byGame[game.k];
@@ -49,6 +50,7 @@ function EventLine({ game, canAdd }) {
   );
 }
 
+// 경기 한 줄: 시간, 두 팀(결과가 있으면 vs 대신 점수), 구장, 내 기록, 그룹의 직관 모임. 날짜 카드와 목록이 함께 써요.
 // canWrite: 아직 안 쓴 경기에 [✏️] 버튼을 보여 줄지(날짜 카드에서 로그인했을 때).
 // 써 둔 경기는 어디서든 이모지가 보이고, 누르면 고칠 수 있어요.
 // keepSlot: 같은 날 다른 줄에 버튼이 있으면, 없는 줄도 자리를 비워 구장 글자를 맞춰요.

@@ -71,7 +71,8 @@ export async function signInWithKakao(remember) {
     options: {
       redirectTo: location.href.split("?")[0],
       // Supabase는 닉네임·사진·이메일 동의항목(scope)을 늘 붙여 보내요. 그러면 이미 가입한 사람이
-      // 다시 로그인할 때 동의하지 않은 선택 항목이 "필수"로 표시돼요. 빈 값으로 덮어써서 막아요.
+      // 다시 로그인할 때 선택 항목이 "필수"로 표시되고, "사용 안 함"인 항목은 KOE205 오류가 나요.
+      // 빈 값으로 덮어써서 막아요.
       queryParams: { scope: "" },
     },
   });
