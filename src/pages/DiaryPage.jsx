@@ -1,6 +1,6 @@
 import MessagePage from "./MessagePage.jsx";
 import { MOODS, moodEmoji } from "../data/moods.js";
-import { GAME_BY_KEY, formatDate } from "../lib/schedule.js";
+import { byRecent, GAME_BY_KEY, formatDate } from "../lib/schedule.js";
 import { BACKEND_READY } from "../lib/supabase.js";
 import { outcomeFor, resultOf, stadiumRecord } from "../lib/results.js";
 import { Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
@@ -24,7 +24,7 @@ export default function DiaryPage({ user, loaded, onNeedLogin }) {
     .map((d) => ({ ...d, game: GAME_BY_KEY.get(d.game_key) }))
     // 기록한 뒤에 일정이 옮겨졌으면 지금 날짜로 보여 줘요.
     .map((d) => ({ ...d, date: d.game?.d ?? d.game_date }))
-    .sort((a, b) => b.date.localeCompare(a.date) || a.game_key.localeCompare(b.game_key));
+    .sort(byRecent);
   const stadium = list.filter((d) => d.watched === "stadium").length;
   const record = stadiumRecord(list, GAME_BY_KEY);
   const counts = MOODS.map((m) => ({ ...m, n: list.filter((d) => d.mood === m.code).length })).filter((m) => m.n);

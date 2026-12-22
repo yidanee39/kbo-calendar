@@ -1,9 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { openSheet } from "../lib/pageSheet.js";
 
 // 가운데에 뜨는 창. 바깥을 누르거나 Esc를 누르면 닫혀요.
-// 내용이 길면 가운데(modal-body)만 스크롤되고 제목과 actions 버튼은 늘 보여요.
+// 컴퓨터: 내용이 길면 가운데(modal-body)만 스크롤돼요. 터치 기기: 창이 길면 페이지처럼 통째로 스크롤돼요(pageSheet.js).
 export default function Modal({ title, onClose, children, actions }) {
   const ref = useRef(null);
+
+  useLayoutEffect(() => openSheet(), []);
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose?.();
@@ -12,7 +16,7 @@ export default function Modal({ title, onClose, children, actions }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={ref}>
         <div className="modal-head">
@@ -26,6 +30,7 @@ export default function Modal({ title, onClose, children, actions }) {
         <div className="modal-body">{children}</div>
         {actions && <div className="modal-actions">{actions}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -190,6 +190,12 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   max-height: 100%; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
   padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
+/* 터치 기기: 창을 고정하지 않고 페이지 내용으로 놓고, 뒤 페이지를 고정해요(src/lib/pageSheet.js) */
+.sheet-open body { padding-bottom: 0; }
+.sheet-open #root { position: fixed; inset: 0; overflow: hidden; }
+.sheet-open .modal-backdrop { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; }
+.sheet-open .modal { max-height: none; overflow: visible; }
+.sheet-open .modal-body { overflow: visible; grid-template-columns: minmax(0, 1fr); }
 .modal h2 { margin: 0; font-size: 18px; }
 .modal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .modal-head h2 { flex: 1; }
@@ -217,9 +223,9 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .check input { width: 18px; height: 18px; accent-color: var(--brand); }
 
 /* ── 입력 ───────────────────────────────── */
-.form { display: grid; gap: 12px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .form.pad { padding: 4px 16px 16px; }
-.form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 13px; font-weight: 600; }
 .form .opt { color: var(--muted); font-weight: 400; }
 .form input, .rows select {
   font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
@@ -253,7 +259,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   .tg-mood { font-size: 14px; right: 4px; }
 }
 
-.pick { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 6px; }
 .pick legend { font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px; }
 .pick-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .pick-btn {
@@ -261,7 +267,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   padding: 7px 12px; font-size: 13.5px; font-weight: 600;
 }
 .pick-btn[aria-pressed="true"], .mood-btn[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--card)); }
-.moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .mood-btn {
   border: 1px solid var(--line); background: var(--card); border-radius: 12px;
   padding: 8px 2px 6px; display: grid; justify-items: center; gap: 2px;
@@ -333,9 +339,10 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .wheel-disc { transition: transform 3.6s cubic-bezier(.12, .7, .1, 1); } /* 시간은 FoodPage의 SPIN_MS와 같게 */
 @media (prefers-reduced-motion: reduce) { .wheel-disc { transition: none; } }
 .wheel-disc path, .wheel-disc circle { stroke: var(--card); stroke-width: 1.2; }
-.wheel-tone0 { fill: #1d2b5e; } .wheel-tone1 { fill: #f2b84b; } .wheel-tone2 { fill: #d9553f; }
+/* 사이트 남색의 진한 색, 중간색, 연한 색 */
+.wheel-tone0 { fill: #2a3a6b; } .wheel-tone1 { fill: #5f74b8; } .wheel-tone2 { fill: #d3dcf5; }
 .wheel-disc text { font-weight: 700; }
-.wheel-label0, .wheel-label2 { fill: #fff; } .wheel-label1 { fill: #1b1b1b; }
+.wheel-label0, .wheel-label1 { fill: #fff; } .wheel-label2 { fill: #1d2b5e; }
 .wheel-hub { fill: var(--card); stroke: var(--line); }
 .wheel-pin { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; }
 .food-result { margin: 14px 0; text-align: center; font-size: 17px; min-height: 32px; line-height: 32px; }
@@ -357,6 +364,8 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 
 /* ── 직관 카드 ─────────────────────────────── */
 .card-page { max-width: 480px; }
+.food-share { display: block; margin: 14px auto 0; }
+.modal .share-card { margin-top: 0; }
 .share-card { aspect-ratio: 4 / 5; margin: 14px 0; border-radius: 14px; overflow: hidden; background: var(--bg); }
 .share-card img { display: block; width: 100%; height: 100%; } /* 아이폰에서 길게 눌러 저장할 수 있게 canvas 대신 img로 보여 줘요 */
 .share-save { display: block; text-align: center; text-decoration: none; }
@@ -369,7 +378,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
   font: inherit; font-size: 16px; width: 100%; color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
 }
-.card-page .form-error { margin: 0 0 10px; }
+.share-image .form-error { margin: 0 0 10px; }
 .card-page .food-card > .modal-hint { margin-top: 12px; }
 .card-link { flex-basis: 100%; text-align: center; text-decoration: none; }
 

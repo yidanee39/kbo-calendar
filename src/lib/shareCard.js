@@ -1,9 +1,9 @@
 // 직관 카드: 내 직관 기록을 이미지 한 장으로 만들어요. docs/DESIGN.md 13장
-// 그림은 이 기기 안에서만 만들고 서버로 보내지 않아요.
 import { MOODS } from "../data/moods.js";
-import { DEFAULT_COLOR, TEAM_BY_ID } from "../data/teams.js";
+import { TEAM_BY_ID, sortTeamIds } from "../data/teams.js";
 import { stadiumRecord } from "./results.js";
-import { GAME_BY_KEY, YEAR, monthOf } from "./schedule.js";
+import { GAME_BY_KEY, YEAR, byRecent, monthOf } from "./schedule.js";
+import { W, startImage } from "./shareImage.js";
 
 export const ALL_SEASON = "all";
 export const MAX_LINE = 50; // 카드에 넣는 한 줄의 글자 수. 두 줄에 다 들어가는 길이
@@ -40,41 +40,53 @@ export const stadiumDiaries = (byGame) =>
       const game = GAME_BY_KEY.get(d.game_key);
       return { ...d, game, date: game?.d ?? d.game_date };
     })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.game_key.localeCompare(b.game_key));
+    .sort(byRecent);
 
 export const monthsOf = (diaries) => [...new Set(diaries.map((d) => monthOf(d.date)))].sort((a, b) => a - b);
 export const inPeriod = (diaries, period) => (period === ALL_SEASON ? diaries : diaries.filter((d) => monthOf(d.date) === period));
 export const periodName = (period) => (period === ALL_SEASON ? `${YEAR} 시즌` : `${YEAR}년 ${period}월`);
 
-// 가장 많이 나온 값과 횟수. 같으면 최근 것(목록이 최신순)
+const MAX_TIED = 4; // 동률인 팀이 이보다 많으면 이름 대신 "여러 팀"
+
+// 가장 많이 나온 값들(tied)과 횟수(n). even: 값이 둘 이상이고 횟수가 모두 같음. 횟수가 같으면 모두 들어가고, 더 최근 경기에 나온 것이 앞이에요(목록이 최신순).
 function top(values) {
   const count = new Map();
   for (const v of values) if (v) count.set(v, (count.get(v) ?? 0) + 1);
-  return [...count].sort((a, b) => b[1] - a[1])[0] ?? null;
+  const n = Math.max(0, ...count.values());
+  const tied = [...count.keys()].filter((v) => count.get(v) === n);
+  return n ? { n, tied, even: count.size > 1 && tied.length === count.size } : null;
 }
 
-// 카드에 들어갈 내용. diaries: 고른 기간의 직관 기록
-export function cardData(diaries, period, line = "") {
+// 많이 응원한 팀. team: 배경색을 정할 팀(없으면 null이고 회색), teamText: 카드에 적을 이름
+// 동률이면 그중 내 달력에 저장한 구단이 딱 하나일 때만 그 팀으로 정해요.
+function topTeam(diaries, myTeams) {
+  const best = top(diaries.map((d) => (TEAM_BY_ID[d.cheer_team] ? d.cheer_team : null)));
+  if (!best) return { team: null, teamText: null };
+  const mine = best.tied.filter((t) => myTeams.includes(t));
+  const team = best.tied.length === 1 ? best.tied[0] : mine.length === 1 ? mine[0] : null;
+  return { team, teamText: team ?? (best.tied.length > MAX_TIED ? "여러 팀" : sortTeamIds(best.tied).join(" · ")) };
+}
+
+// 카드에 들어갈 내용. diaries: 고른 기간의 직관 기록, myTeams: 내 달력에 저장한 구단
+export function cardData(diaries, period, line = "", myTeams = []) {
   const record = stadiumRecord(diaries, GAME_BY_KEY);
   const mood = top(diaries.map((d) => d.mood));
-  const team = top(diaries.map((d) => (TEAM_BY_ID[d.cheer_team] ? d.cheer_team : null)));
   const park = top(diaries.map((d) => d.game?.s));
-  const m = mood && MOODS.find((x) => x.code === mood[0]);
+  const m = mood && MOODS.find((x) => x.code === mood.tied[0]);
   return {
     period: periodName(period),
     count: diaries.length,
     record,
     noResult: diaries.length - record.win - record.draw - record.lose,
     verdict: verdictOf(record),
-    park: park && `${park[0]} ${park[1]}번`,
-    mood: m && `${m.emoji} ${m.name} ${mood[1]}번`,
-    team: team && team[0],
+    park: park && `${park.tied[0]} ${park.n}번`,
+    mood: m && (mood.even ? "✨ 늘 새로웠어요" : `${m.emoji} ${m.name} ${mood.n}번`),
+    ...topTeam(diaries, myTeams),
     line: line.replace(/\s+/g, " ").trim().slice(0, MAX_LINE),
   };
 }
 
-const W = 1080;
-const H = 1350; // 인스타그램 세로 사진 비율(4:5)
+const NO_TEAM_COLOR = "#85878c"; // 응원한 팀이 없거나 동률일 때의 배경. 특정 구단이 떠오르지 않는 회색
 
 // 두 색 섞기. 밝은 구단색에서도 흰 글자가 잘 보이게 어두운 색을 섞을 때 써요.
 function mix(hex, other, ratio) {
@@ -101,28 +113,17 @@ function wrap(ctx, text, width, maxLines) {
 }
 
 export function drawCard(canvas, data) {
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  const family = getComputedStyle(document.body).fontFamily;
-  const text = (s, x, y, size, { weight = 400, color = "#fff", align = "center" } = {}) => {
-    ctx.font = `${weight} ${size}px ${family}`;
-    ctx.fillStyle = color;
-    ctx.textAlign = align;
-    ctx.fillText(s, x, y);
-  };
-  const base = TEAM_BY_ID[data.team]?.color ?? DEFAULT_COLOR;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, mix(base, "#0a1024", 0.2));
-  bg.addColorStop(1, mix(base, "#0a1024", 0.6));
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  text("야구달력", 70, 112, 42, { weight: 700, align: "left" });
-  text(data.period, W - 70, 112, 38, { align: "right" });
+  const base = TEAM_BY_ID[data.team]?.color ?? NO_TEAM_COLOR;
+  const shade = data.team ? "#0a1024" : "#1c1d20"; // 회색은 푸른빛이 돌지 않게 무채색으로 어둡게 해요
+  const { ctx, family, text, fit } = startImage(canvas, {
+    from: mix(base, shade, 0.2),
+    to: mix(base, shade, 0.6),
+    label: data.period,
+    address: "yidanee39.github.io/kbo-calendar",
+  });
 
   // 흰 판에 들어갈 것에 따라 판 높이를 정하고, 남는 만큼 위 내용을 내려서 가운데를 맞춰요.
-  const rows = [["많이 응원한 팀", data.team], ["자주 간 구장", data.park], ["많이 느낀 감정", data.mood]].filter(([, v]) => v);
+  const rows = [["많이 응원한 팀", data.teamText], ["자주 간 구장", data.park], ["많이 느낀 감정", data.mood]].filter(([, v]) => v);
   const note =
     data.noResult === data.count ? "아직 결과가 나온 경기가 없어요"
     : data.noResult > 0 ? `승률은 결과가 나온 ${data.count - data.noResult}경기로 계산했어요`
@@ -134,9 +135,7 @@ export function drawCard(canvas, data) {
 
   text(data.verdict.emoji, W / 2, 330 + shift, 170);
   // 긴 판독 이름은 카드 폭에 맞게 글자를 줄여요.
-  ctx.font = `800 92px ${family}`;
-  const titleSize = Math.min(92, Math.floor((92 * (W - 160)) / ctx.measureText(data.verdict.title).width));
-  text(data.verdict.title, W / 2, 466 + shift, titleSize, { weight: 800 });
+  text(data.verdict.title, W / 2, 466 + shift, fit(data.verdict.title, 92, 800, W - 160), { weight: 800 });
   text(data.verdict.sub, W / 2, 536 + shift, 36, { color: "rgba(255,255,255,.88)" });
 
   // 흰 판
@@ -156,9 +155,7 @@ export function drawCard(canvas, data) {
   ].forEach(([label, value], i) => {
     const x = 60 + ((W - 120) / 6) * (i * 2 + 1);
     // 두 자리 전적도 옆 칸을 침범하지 않게 글자를 줄여요.
-    ctx.font = `800 66px ${family}`;
-    const size = Math.min(66, Math.floor((66 * 250) / ctx.measureText(value).width));
-    text(value, x, top0 + 118, size, { weight: 800, color: ink });
+    text(value, x, top0 + 118, fit(value, 66, 800, 250), { weight: 800, color: ink });
     text(label, x, top0 + 172, 32, { color: muted });
   });
 
@@ -181,14 +178,4 @@ export function drawCard(canvas, data) {
     lines.forEach((s, i) => text(s, W / 2, y0 + i * 54, 38, { weight: 500, color: ink }));
   }
   if (note) text(note, W / 2, top0 + lineEnd + 36, 26, { color: muted });
-
-  text("yidanee39.github.io/kbo-calendar", W / 2, H - 46, 30, { color: "rgba(255,255,255,.8)" });
-}
-
-export function cardBlob(data) {
-  const canvas = document.createElement("canvas");
-  drawCard(canvas, data);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("이미지를 만들지 못했어요."))), "image/png")
-  );
 }

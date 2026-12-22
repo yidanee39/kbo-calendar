@@ -4,8 +4,8 @@ import { signOut } from "../lib/auth.js";
 import { BASE, Link, currentGroup, pathFor, useRoute } from "../lib/router.jsx";
 
 // ☰ 메뉴. 순서: 내 달력, 내 그룹 | 오늘 뭐 먹지, 직관 카드 | 로그아웃, 회원 탈퇴
-// 비로그인은 내 달력과 오늘 뭐 먹지만 보여요.
-export default function MainMenu({ user, onWithdraw }) {
+// 비로그인은 내 달력, 오늘 뭐 먹지, 직관 카드만 보여요. 직관 카드를 누르면 로그인 창이 열려요.
+export default function MainMenu({ user, checking, onCardLogin, onWithdraw }) {
   const [open, setOpen] = useState(false);
   const [groups, setGroups] = useState(null); // null: 불러오는 중, "error": 실패
   const box = useRef(null);
@@ -86,10 +86,14 @@ export default function MainMenu({ user, onWithdraw }) {
             <Link to={pathFor({ name: "food" })} state={group ? { group } : null} className="menu-item" aria-current={route.name === "food" ? "page" : undefined}>
               🎲 오늘 뭐 먹지
             </Link>
-            {user && (
+            {user || checking ? (
               <Link to={pathFor({ name: "card" })} state={group ? { group } : null} className="menu-item" aria-current={route.name === "card" ? "page" : undefined}>
                 📸 직관 카드 만들기
               </Link>
+            ) : (
+              <button className="menu-item" onClick={() => { close(); onCardLogin(); }}>
+                📸 직관 카드 만들기
+              </button>
             )}
           </div>
           {user && (
