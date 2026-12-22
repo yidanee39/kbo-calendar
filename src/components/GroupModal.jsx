@@ -4,11 +4,12 @@ import { BACKEND_READY } from "../lib/supabase.js";
 import { devAlert } from "../lib/auth.js";
 import { createGroup, errorMessage, getGroup } from "../lib/api.js";
 import { CODE_LENGTH, isValidCode, normalizeCode } from "../lib/groupCode.js";
+import { describeSettings } from "../lib/settings.js";
 import { navigate, pathFor } from "../lib/router.jsx";
 
 // [그룹 생성 / 그룹 연결]
 // 연결은 로그인 없이 돼요(보기 전용으로 들어감). 생성은 로그인이 필요해요.
-export default function GroupModal({ user, settings, onNeedLogin, onClose }) {
+export default function GroupModal({ user, getSettings, onNeedLogin, onClose }) {
   const [mode, setMode] = useState(null); // null | "create" | "join"
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -51,8 +52,8 @@ export default function GroupModal({ user, settings, onNeedLogin, onClose }) {
     setBusy(true);
     setError("");
     try {
-      // 지금 고른 구단·보기를 그룹 초기값으로
-      const newCode = await createGroup({ name: name.trim(), nickname: nickname.trim(), state: settings });
+      // 지금 화면에 보이는 구단·보기를 그룹 초기값으로([저장]하지 않은 선택도 그대로)
+      const newCode = await createGroup({ name: name.trim(), nickname: nickname.trim(), state: getSettings() });
       onClose();
       navigate(pathFor({ name: "group", code: newCode }));
     } catch (err) {
@@ -100,7 +101,7 @@ export default function GroupModal({ user, settings, onNeedLogin, onClose }) {
             내 별명
             <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={20} placeholder="그룹에서 보일 이름" />
           </label>
-          <p className="modal-hint">지금 고른 구단과 보기 방식이 그룹의 처음 설정이 돼요.</p>
+          <p className="modal-hint">그룹의 처음 설정: <b>{describeSettings(getSettings())}</b><br />만든 뒤에 언제든 바꿀 수 있어요.</p>
           {error && <p className="form-error">{error}</p>}
           <div className="modal-actions">
             <button type="button" className="btn ghost" onClick={() => setMode(null)}>뒤로</button>

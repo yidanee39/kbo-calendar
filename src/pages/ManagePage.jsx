@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import MessagePage from "./MessagePage.jsx";
+import GroupCode from "../components/GroupCode.jsx";
 import { LEVEL_NAMES } from "./GroupPage.jsx";
 import { useGroup } from "../lib/useGroup.js";
 import {
@@ -65,6 +66,8 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
         <Link to={pathFor({ name: "group", code })}>← 그룹 달력으로</Link>
       </p>
       {error && <p className="info-line warn">{error}</p>}
+
+      <GroupCode code={code} />
 
       <section className="card">
         <h2 className="card-title">가입 신청 <span>{pending.length}명</span></h2>

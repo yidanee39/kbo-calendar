@@ -3,7 +3,7 @@ import Modal from "../components/Modal.jsx";
 import { describeSettings } from "../lib/settings.js";
 
 // 개인 모드 (/kbo-calendar/). 설정 저장 흐름은 usePersonalSettings가 맡아요.
-export default function HomePage({ personal }) {
+export default function HomePage({ personal, onShown }) {
   const { settings, teamsSaved, ready, owner, update, prompt, busy, moveToAccount, startFresh, error } = personal;
 
   // 로그인한 경우에만 잠깐 보여요. 기기 설정이 먼저 보였다가 바뀌지 않게 하려는 거예요.
@@ -23,6 +23,7 @@ export default function HomePage({ personal }) {
         onChange={update}
         onSaveTeams={(teams) => update({ teams })}
         startCollapsed={teamsSaved}
+        onShown={onShown}
         aboveBar={error && !prompt && <p className="info-line warn">{error}</p>}
       />
 
