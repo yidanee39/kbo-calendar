@@ -20,11 +20,12 @@ export const describeTeams = (teams) =>
 // onChange      : 보기(달력/목록)를 바꿀 때. 보기는 바로 저장돼요
 // onSaveTeams   : [저장]을 누를 때. 없으면 저장 버튼 없이 화면에서만 바뀌어요(그룹 보기 전용)
 // startCollapsed: 저장된 구단이 있으면 칩 줄을 접은 채로 시작
+// onShown       : 지금 화면에 보이는 값 { teams, view }를 알려 줘요. [저장]하지 않은 선택도 포함하고, 떠나면 null
 // aboveBar      : 칩 줄 아래에 끼워 넣을 내용 (안내 줄, 그룹 상태 등)
 //
 // 칩을 누르면 달력은 바로 바뀌고, [저장]을 눌러야 기억돼요. 저장하면 칩 줄이 요약 한 줄로 접히고
 // 버튼은 [변경]으로 바뀌어요.
-export default function CalendarView({ settings, onChange, onSaveTeams, startCollapsed = false, aboveBar }) {
+export default function CalendarView({ settings, onChange, onSaveTeams, startCollapsed = false, aboveBar, onShown }) {
   const { view } = settings;
   const savedKey = settings.teams.join(",");
   const [draft, setDraft] = useState(settings.teams);
@@ -41,13 +42,22 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedKey, startCollapsed]);
 
+  useEffect(() => {
+    onShown?.({ teams: draft, view });
+    return () => onShown?.(null);
+  }, [draft, view, onShown]);
+
   // Page accent: the team's color when exactly one team is selected, otherwise navy.
   useEffect(() => {
     document.documentElement.style.setProperty("--team", draft.length === 1 ? TEAM_BY_ID[draft[0]].color : DEFAULT_COLOR);
   }, [draft]);
 
+  // 전체가 켜진 상태에서 한 구단을 누르면 그 구단만 골라요(하나만 빠지지 않게).
   const toggleTeam = (id) =>
-    setDraft((cur) => sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]));
+    setDraft((cur) => {
+      if (cur.length === ALL_TEAM_IDS.length) return [id];
+      return sortTeamIds(cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id]);
+    });
   const toggleAll = () => setDraft((cur) => (cur.length === ALL_TEAM_IDS.length ? [] : [...ALL_TEAM_IDS]));
 
   const save = async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import CalendarView from "../components/CalendarView.jsx";
+import NicknameModal from "../components/NicknameModal.jsx";
 import Modal from "../components/Modal.jsx";
 import MessagePage from "./MessagePage.jsx";
 import { useGroup } from "../lib/useGroup.js";
@@ -13,10 +14,11 @@ export const LEVEL_NAMES = { 1: "그룹장", 2: "매니저", 3: "정회원", 4: 
 // - 개인 설정 키(kbo-calendar:teams, view)는 읽지도 쓰지도 않아요.
 // - group.state 권한(1·2등급)이 있으면 [저장]으로 구단을, 보기 버튼으로 보기를 그룹에 저장해요.
 // - 없으면 저장 버튼 없이 화면에서만 잠깐 바뀌고(보기 전용), 새로고침하면 그룹 설정으로 돌아가요.
-export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
+export default function GroupPage({ code, user, onNeedLogin, onTitle, onShown }) {
   const { group, status, reload, state, can } = useGroup(code, user?.id);
   const [localView, setLocalView] = useState(null); // 보기 전용일 때 화면에서만 바꾼 보기
   const [joining, setJoining] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
     <p className="info-line">불러오는 중…</p>
   ) : me?.status === "approved" ? (
     <p className="info-line">
-      {me.nickname} · {LEVEL_NAMES[me.level]}
+      {me.nickname} · {LEVEL_NAMES[me.level]} · <button className="link-btn" onClick={() => setRenaming(true)}>별명 바꾸기</button>
       {can("member.approve") && (
         <>
           {" · "}
@@ -87,6 +89,7 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
         onChange={onChange}
         onSaveTeams={canEdit ? (teams) => saveState({ teams }) : undefined}
         startCollapsed={canEdit}
+        onShown={onShown}
         aboveBar={
           <>
             {statusLine}
@@ -94,6 +97,19 @@ export default function GroupPage({ code, user, onNeedLogin, onTitle }) {
           </>
         }
       />
+      {renaming && me && (
+        <NicknameModal
+          code={code}
+          userId={user.id}
+          nickname={me.nickname}
+          isMe
+          onDone={() => {
+            setRenaming(false);
+            reload();
+          }}
+          onClose={() => setRenaming(false)}
+        />
+      )}
       {joining && <JoinModal code={code} onDone={() => { setJoining(false); reload(); }} onClose={() => setJoining(false)} />}
     </>
   );

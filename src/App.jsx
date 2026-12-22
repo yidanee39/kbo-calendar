@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { migrateLegacyKeys } from "./lib/useStoredState.js";
 import { devAlert, useAuth } from "./lib/auth.js";
 import { BACKEND_READY } from "./lib/supabase.js";
@@ -31,6 +31,11 @@ export default function App() {
   const [groupOpen, setGroupOpen] = useState(false);
   const [login, setLogin] = useState(null); // 로그인 창에 보여 줄 안내 문구, null이면 닫힘
   const [title, setTitle] = useState(null);
+  // 지금 화면에 보이는 구단·보기([저장] 전 선택 포함). 그룹을 만들 때 처음 설정으로 써요.
+  const shown = useRef(null);
+  const onShown = useCallback((v) => {
+    shown.current = v;
+  }, []);
   const [withdrawing, setWithdrawing] = useState(false);
   const diaries = useDiaries(auth.user);
   const [, setScheduleVersion] = useState(0);
@@ -66,8 +71,8 @@ export default function App() {
     <DiaryContext.Provider value={diaryContext}>
       <Header user={auth.user} subtitle={title} onGroup={() => setGroupOpen(true)} onLogin={() => setLogin("")} onWithdraw={() => setWithdrawing(true)} />
 
-      {route.name === "home" && <HomePage personal={personal} />}
-      {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} />}
+      {route.name === "home" && <HomePage personal={personal} onShown={onShown} />}
+      {route.name === "group" && <GroupPage key={route.code} code={route.code} {...pageProps} onShown={onShown} />}
       {route.name === "manage" && <ManagePage key={route.code} code={route.code} {...pageProps} />}
       {route.name === "admin" && <AdminPage />}
       {route.name === "diary" && <DiaryPage user={auth.user} loaded={diaries.loaded} onNeedLogin={needLogin} />}
@@ -77,7 +82,7 @@ export default function App() {
       {groupOpen && (
         <GroupModal
           user={auth.user}
-          settings={personal.settings}
+          getSettings={() => shown.current ?? personal.settings}
           onNeedLogin={needLogin}
           onClose={() => setGroupOpen(false)}
         />

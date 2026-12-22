@@ -101,7 +101,6 @@ export const deleteMyAccount = async () => (await rpc("delete_my_account"))?.kak
 export const getGroup = (code) => rpc("get_group", { p_code: code });
 export const createGroup = ({ name, nickname, state }) =>
   rpc("create_group", { p_name: name, p_nickname: nickname, p_state: state });
-export const updateGroup = (code, name) => rpc("update_group", { p_code: code, p_name: name });
 export const deleteGroup = (code) => rpc("delete_group", { p_code: code });
 export const setGroupState = (code, key, value) => rpc("set_state", { p_code: code, p_key: key, p_value: value });
 
@@ -112,6 +111,9 @@ export const decideJoin = (code, userId, approve) =>
   rpc("decide_join", { p_code: code, p_user: userId, p_approve: approve });
 export const changeLevel = (code, userId, level) =>
   rpc("change_level", { p_code: code, p_user: userId, p_level: level });
+// 별명 바꾸기: 본인은 누구나, 다른 멤버는 그룹장만 (007_nickname.sql)
+export const renameMember = (code, userId, nickname) =>
+  rpc("rename_member", { p_code: code, p_user: userId, p_nickname: nickname });
 export const removeMember = (code, userId) => rpc("remove_member", { p_code: code, p_user: userId });
 
 // ── 직관 일정 (화면은 DB 연결 후 함께 설계) ─────────────────────
