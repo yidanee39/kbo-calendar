@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import MessagePage from "./MessagePage.jsx";
 import NicknameModal from "../components/NicknameModal.jsx";
 import GroupCode from "../components/GroupCode.jsx";
@@ -9,28 +9,34 @@ import {
 } from "../lib/api.js";
 import { BASE, Link, navigate, pathFor } from "../lib/router.jsx";
 
+// 한 번 받은 멤버 목록. 다시 들어오면 바로 보여 주고 뒤에서 새로 받아요(새로고침하면 사라져요).
+const memberLists = new Map();
+
 // 멤버 관리 (/kbo-calendar/{코드}/manage). 1·2등급 전용.
 // 화면에서도 권한을 확인하지만, 실제로 막는 건 DB 함수예요.
-export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
-  const { group, status, reload, can } = useGroup(code, user?.id);
-  const [members, setMembers] = useState(null);
+export default function ManagePage({ code, user, checking, onNeedLogin, onTitle }) {
+  const { group, name, status, reload, can } = useGroup(code, user?.id, checking);
+  const listKey = `${user?.id ?? ""}:${code}`;
+  const [members, setMembers] = useState(() => memberLists.get(listKey) ?? null);
   const [error, setError] = useState("");
   const [renaming, setRenaming] = useState(null); // 별명을 바꾸는 중인 멤버
 
-  useEffect(() => {
-    onTitle(group ? `${group.name || "그룹"} · 멤버 관리` : `그룹 ${code}`);
+  useLayoutEffect(() => {
+    onTitle(`${name || "그룹"} · 멤버 관리`);
     return () => onTitle(null);
-  }, [group, code, onTitle]);
+  }, [name, onTitle]);
 
   const allowed = can("member.approve");
 
   const loadMembers = useCallback(async () => {
     try {
-      setMembers(await listMembers(code));
+      const list = await listMembers(code);
+      memberLists.set(listKey, list);
+      setMembers(list);
     } catch (err) {
       setError(errorMessage(err));
     }
-  }, [code]);
+  }, [code, listKey]);
 
   useEffect(() => {
     if (allowed) loadMembers();
@@ -38,6 +44,13 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
 
   if (status === "notready") return <MessagePage title="그룹 기능은 준비 중이에요" />;
   if (status === "notfound") return <MessagePage title="없는 그룹이에요" />;
+  if (status === "error") {
+    return (
+      <MessagePage title="그룹을 불러오지 못했어요">
+        잠시 뒤에 다시 시도해 주세요. <button className="link-btn" onClick={reload}>다시 시도</button>
+      </MessagePage>
+    );
+  }
   if (status === "loading") return <main><p className="info-line">불러오는 중…</p></main>;
   if (!user) {
     return (
@@ -72,7 +85,7 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
       <GroupCode code={code} />
 
       <section className="card">
-        <h2 className="card-title">가입 신청 <span>{pending.length}명</span></h2>
+        <h2 className="card-title">가입 신청 <span>{members && `${pending.length}명`}</span></h2>
         {members === null ? (
           <p className="none">불러오는 중…</p>
         ) : pending.length === 0 ? (
@@ -91,7 +104,7 @@ export default function ManagePage({ code, user, onNeedLogin, onTitle }) {
       </section>
 
       <section className="card">
-        <h2 className="card-title">멤버 <span>{approved.length}명</span></h2>
+        <h2 className="card-title">멤버 <span>{members && `${approved.length}명`}</span></h2>
         <ul className="rows">
           {approved.map((m) => {
             const isMe = m.user_id === user.id;

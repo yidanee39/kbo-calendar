@@ -24,11 +24,11 @@ export default function Header({ user, subtitle, onGroup, onLogin, onWithdraw })
           {/* 기록 모아 보기 화면에서는 같은 자리에 [달력] 버튼으로 돌아가요 */}
           {user &&
             (onRecords ? (
-              <Link to={cameFrom ? pathFor({ name: "group", code: cameFrom }) : BASE} className="head-btn">
+              <Link to={cameFrom ? pathFor({ name: "group", code: cameFrom }) : BASE} className="head-btn swap">
                 달력
               </Link>
             ) : (
-              <Link to={pathFor({ name: "diary" })} state={inGroup ? { group: route.code } : null} className="head-btn">
+              <Link to={pathFor({ name: "diary" })} state={inGroup ? { group: route.code } : null} className="head-btn swap">
                 내 기록
               </Link>
             ))}

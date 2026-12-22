@@ -14,6 +14,9 @@ const forDisplay = (teams) => (teams.length === ALL_TEAM_IDS.length ? null : tea
 export const describeTeams = (teams) =>
   teams.length === ALL_TEAM_IDS.length ? "전체 구단" : teams.length === 0 ? "선택한 구단 없음" : teams.join(" · ");
 
+// 보던 달과 날짜. 다른 화면에 갔다 와도 그대로 보여 줘요(새로고침하면 오늘 기준으로 돌아가요).
+let lastSeen = null;
+
 // 구단 칩, 월 이동, 달력/목록, 안내 문구. 개인 모드와 그룹 화면이 함께 써요.
 //
 // settings      : 저장된 값 { teams, view }
@@ -32,8 +35,11 @@ export default function CalendarView({ settings, onChange, onSaveTeams, startCol
   const [open, setOpen] = useState(!(onSaveTeams && startCollapsed));
   const [saving, setSaving] = useState(false);
   const teams = forDisplay(draft);
-  const [month, setMonth] = useState(initialMonth);
-  const [selected, setSelected] = useState(() => defaultDay(initialMonth(), teams));
+  const [month, setMonth] = useState(() => lastSeen?.month ?? initialMonth());
+  const [selected, setSelected] = useState(() => (lastSeen ? lastSeen.selected : defaultDay(initialMonth(), teams)));
+  useEffect(() => {
+    lastSeen = { month, selected };
+  }, [month, selected]);
 
   // 저장된 값이 바뀌면(저장 완료, 계정 설정 불러옴 등) 화면을 그 값으로 맞추고 접힘 상태도 다시 정해요.
   useEffect(() => {
