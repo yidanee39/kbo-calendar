@@ -339,9 +339,10 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px 16px; }
 .wheel-disc { transition: transform 3.6s cubic-bezier(.12, .7, .1, 1); } /* 시간은 FoodPage의 SPIN_MS와 같게 */
 @media (prefers-reduced-motion: reduce) { .wheel-disc { transition: none; } }
 .wheel-disc path, .wheel-disc circle { stroke: var(--card); stroke-width: 1.2; }
-.wheel-tone0 { fill: #1d2b5e; } .wheel-tone1 { fill: #f2b84b; } .wheel-tone2 { fill: #d9553f; }
+/* 특정 구단이 떠오르지 않게 10개 구단 대표색에 없는 색만 써요: 크림 노랑, 민트, 연보라 */
+.wheel-tone0 { fill: #ffe08a; } .wheel-tone1 { fill: #9fdcc0; } .wheel-tone2 { fill: #cdbdf2; }
 .wheel-disc text { font-weight: 700; }
-.wheel-label0, .wheel-label2 { fill: #fff; } .wheel-label1 { fill: #1b1b1b; }
+.wheel-label0, .wheel-label1, .wheel-label2 { fill: #1b1b1b; }
 .wheel-hub { fill: var(--card); stroke: var(--line); }
 .wheel-pin { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; }
 .food-result { margin: 14px 0; text-align: center; font-size: 17px; min-height: 32px; line-height: 32px; }
