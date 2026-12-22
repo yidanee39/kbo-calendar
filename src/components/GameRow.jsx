@@ -2,6 +2,7 @@ import { TEAM_BY_ID } from "../data/teams.js";
 import { focusTeam, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
+import { resultOf } from "../lib/results.js";
 import { countOf, toKst, useEventContext } from "../lib/events.jsx";
 
 function TeamName({ id, dim }) {
@@ -56,6 +57,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
   const { byGame, openForGame } = useDiaryContext();
   const mine = game.ghost ? null : byGame[game.k];
   const writable = canWrite && !game.ghost && game.status !== "cancelled";
+  const score = resultOf(game);
   const filtered = teams !== null;
   const team = filtered ? focusTeam(game, teams) : null;
   const both = filtered && teams.includes(game.a) && teams.includes(game.h);
@@ -73,7 +75,7 @@ export default function GameRow({ game, teams, canWrite = false, keepSlot = fals
       <span className={`time${game.after ? " after" : ""}`}>{game.after ? "1차전 후" : game.t}</span>
       <span className="match">
         <TeamName id={game.a} dim={filtered && !teams.includes(game.a)} />
-        <span className="vs">vs</span>
+        {score ? <span className="score">{score.a}:{score.h}</span> : <span className="vs">vs</span>}
         <TeamName id={game.h} dim={filtered && !teams.includes(game.h)} />
         {game.dh && <span className="dh">DH{game.dh}</span>}
         {inlineMood && recordButton}

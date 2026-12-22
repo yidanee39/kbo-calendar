@@ -8,11 +8,19 @@ const MAX_CONTENT = 1000;
 
 // 경기기록 쓰기·고치기. 경기당 하나예요.
 // existing: 이 경기에 써 둔 기록(없으면 null)
-export default function DiaryModal({ game, existing, onSave, onDelete, onClose }) {
+// myTeams: 내 달력에서 고른 구단. 이 경기의 한 팀만 들어 있으면 응원한 팀으로 미리 골라 둬요.
+export const NEUTRAL = "none"; // 응원한 팀 없음(중립)
+const guessTeam = (game, teams = []) => {
+  const mine = [game.a, game.h].filter((t) => teams.includes(t));
+  return mine.length === 1 ? mine[0] : null;
+};
+
+export default function DiaryModal({ game, myTeams, existing, onSave, onDelete, onClose }) {
   const [form, setForm] = useState(() => ({
     mood: existing?.mood ?? null,
     watched: existing?.watched ?? null,
     seat: existing?.seat ?? "",
+    cheer: existing?.cheer_team ?? guessTeam(game, myTeams),
     mvp: existing?.mvp ?? "",
     content: existing?.content ?? "",
   }));
@@ -22,11 +30,12 @@ export default function DiaryModal({ game, existing, onSave, onDelete, onClose }
 
   const save = async (e) => {
     e.preventDefault();
-    // 모든 항목이 필수예요. 빠진 항목을 한 번에 알려 줘요(좌석은 직관일 때만).
+    // 모든 항목이 필수예요. 빠진 항목을 한 번에 알려 줘요(좌석·응원한 팀은 직관일 때만).
     const missing = [
       !form.mood && "오늘의 기분",
       !form.watched && "어디서 봤나요 (직관/집관)",
       form.watched === "stadium" && !form.seat.trim() && "좌석",
+      form.watched === "stadium" && !form.cheer && "응원한 팀",
       !form.mvp.trim() && "오늘의 MVP",
       !form.content.trim() && "기록 내용",
     ].filter(Boolean);
@@ -43,6 +52,7 @@ export default function DiaryModal({ game, existing, onSave, onDelete, onClose }
         mood: form.mood,
         watched: form.watched,
         seat: form.watched === "stadium" ? form.seat.trim() : null,
+        cheer_team: form.watched === "stadium" ? form.cheer : null,
         mvp: form.mvp.trim(),
         content: form.content.trim(),
       });
@@ -88,6 +98,7 @@ export default function DiaryModal({ game, existing, onSave, onDelete, onClose }
         </>
       }
     >
+      <p className="private-note">🔒 나만 보는 기록이에요. 그룹 멤버에게도 보이지 않아요.</p>
       <form id="diary-form" className="form" onSubmit={save}>
         <fieldset className="pick">
           <legend>오늘의 기분<span className="req">*</span></legend>
@@ -127,6 +138,19 @@ export default function DiaryModal({ game, existing, onSave, onDelete, onClose }
             ))}
           </div>
         </fieldset>
+
+        {form.watched === "stadium" && (
+          <fieldset className="pick">
+            <legend>응원한 팀<span className="req">*</span> <span className="opt">직관 승률에 써요</span></legend>
+            <div className="pick-row">
+              {[[game.a, game.a], [game.h, game.h], [NEUTRAL, "중립"]].map(([value, label]) => (
+                <button type="button" key={value} className="pick-btn" aria-pressed={form.cheer === value} onClick={() => set({ cheer: value })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {form.watched === "stadium" && (
           <label>

@@ -5,6 +5,7 @@ import { BACKEND_READY } from "./lib/supabase.js";
 import { DiaryContext, useDiaries } from "./lib/diaries.jsx";
 import { applyChanges, gameKeyOf } from "./lib/schedule.js";
 import { cachedChanges, fetchChanges } from "./lib/changes.js";
+import { applyResults, cachedResults, fetchResults } from "./lib/results.js";
 import { usePersonalSettings } from "./lib/usePersonalSettings.js";
 import { useRoute } from "./lib/router.jsx";
 import Header from "./components/Header.jsx";
@@ -21,8 +22,9 @@ import ManagePage from "./pages/ManagePage.jsx";
 import MessagePage from "./pages/MessagePage.jsx";
 
 migrateLegacyKeys();
-// 지난번에 받아 둔 일정 변경을 먼저 반영하고, 화면이 뜬 뒤 최신 파일을 받아요.
+// 지난번에 받아 둔 일정 변경과 경기 결과를 먼저 반영하고, 화면이 뜬 뒤 최신 파일을 받아요.
 applyChanges(cachedChanges());
+applyResults(cachedResults());
 
 export default function App() {
   const route = useRoute();
@@ -45,6 +47,11 @@ export default function App() {
       if (!list) return;
       applyChanges(list);
       setScheduleVersion((v) => v + 1); // 바뀐 일정으로 다시 그리기
+    });
+    fetchResults().then((results) => {
+      if (!results) return;
+      applyResults(results);
+      setScheduleVersion((v) => v + 1);
     });
   }, []);
   const [diaryGame, setDiaryGame] = useState(null); // 기록 창을 연 경기
@@ -95,6 +102,7 @@ export default function App() {
         <DiaryModal
           key={gameKeyOf(diaryGame)}
           game={diaryGame}
+          myTeams={personal.settings.teams}
           existing={diaries.byGame[gameKeyOf(diaryGame)] ?? null}
           onSave={diaries.save}
           onDelete={diaries.remove}

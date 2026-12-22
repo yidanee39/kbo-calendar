@@ -22,7 +22,7 @@ export function formatDate(key) {
 }
 
 // 경기 식별자: 원래 편성의 날짜-원정-홈 (예: 2027-03-20-한화-LG).
-// 연기돼도 바뀌지 않아요(g.k). 일기·직관 일정이 이 값으로 경기를 가리켜요.
+// 연기돼도 바뀌지 않아요(g.k). 일기·직관 모임이 이 값으로 경기를 가리켜요.
 export const gameKeyOf = (g) => g.k ?? `${g.d}-${g.a}-${g.h}`;
 
 const BASE_GAMES = games.map((g) => ({ ...g, k: `${g.d}-${g.a}-${g.h}` }));

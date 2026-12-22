@@ -14,7 +14,7 @@ const MESSAGES = {
   login_required: "로그인이 필요해요.",
   forbidden: "권한이 없어요.",
   group_not_found: "없는 그룹이에요.",
-  group_limit: "그룹은 한 사람당 5개까지 만들 수 있어요.",
+  group_limit: "그룹은 한 사람당 5개까지 만들 수 있어요. 지금 그룹장인 그룹이 5개예요.",
   code_generation_failed: "그룹코드를 만들지 못했어요. 다시 시도해 주세요.",
   already_member: "이미 이 그룹의 멤버예요.",
   already_requested: "이미 가입 신청을 했어요. 승인을 기다려 주세요.",
@@ -68,7 +68,7 @@ export async function fetchDiaries(userId) {
   const sb = await client();
   const { data, error } = await sb
     .from("game_diaries")
-    .select("game_key, game_date, mood, watched, seat, mvp, content, updated_dt")
+    .select("*")
     .eq("user_id", userId);
   if (error) throw error;
   return data ?? [];
@@ -95,6 +95,9 @@ export const myGroups = async () => (await rpc("my_groups")) ?? [];
 // 회원 탈퇴. 로그인한 본인만 지울 수 있어요.
 // 카카오 연결까지 끊었으면 true. 끊지 못했어도 탈퇴는 끝난 거예요(006_kakao_unlink.sql).
 export const deleteMyAccount = async () => (await rpc("delete_my_account"))?.kakao_unlinked === true;
+
+// 한 사람이 그룹장일 수 있는 그룹 수. DB의 create_group()과 같은 값이에요.
+export const MAX_GROUPS = 5;
 
 // ── 그룹 ──────────────────────────────────────────────────────
 // 없는 그룹이면 null

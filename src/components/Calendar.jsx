@@ -1,6 +1,7 @@
 import { TEAM_BY_ID } from "../data/teams.js";
 import { DOW, YEAR, dateKey, focusTeam, gamesOn, todayKey } from "../lib/schedule.js";
 import { moodEmoji } from "../data/moods.js";
+import { outcomeFor, resultOf } from "../lib/results.js";
 import { useDiaryContext } from "../lib/diaries.jsx";
 import { useEventContext } from "../lib/events.jsx";
 
@@ -18,6 +19,8 @@ function TeamTag({ game, teams, mood }) {
   const team = focusTeam(game, teams);
   const isHome = game.h === team;
   const opponent = isHome ? game.a : game.h;
+  const score = resultOf(game);
+  const outcome = outcomeFor(game, team); // 결과가 있으면 한 구단은 "승 5:3", 여러 구단은 "승 상대"
   const note = tagNote(game);
   if (teams.length === 1) {
     return (
@@ -26,7 +29,7 @@ function TeamTag({ game, teams, mood }) {
           {isHome ? "" : "@"}
           {opponent}
         </span>
-        <small>{note ?? game.t}</small>
+        <small>{score ? `${outcome} ${isHome ? `${score.h}:${score.a}` : `${score.a}:${score.h}`}` : note ?? game.t}</small>
       </div>
     );
   }
@@ -35,7 +38,7 @@ function TeamTag({ game, teams, mood }) {
       <span className="tg-name">{team}</span>
       {mood && <span className="tg-mood">{moodEmoji(mood)}</span>}
       <small>
-        {note ?? (
+        {(score ? `${outcome} ${opponent}` : note) ?? (
           <>
             {isHome ? "vs " : "@"}
             {opponent}
