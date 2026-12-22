@@ -99,6 +99,7 @@ src/
     diaries.jsx, events.jsx, useGroup.js, groupCode.js, settings.js
     storage.js, useStoredState.js   localStorage 도우미, 예전 키 정리
     router.jsx, theme.js
+scripts/fetch-results.mjs   경기 결과를 API에서 받기 (준비 중, 데이터 저장소의 Actions가 실행)
 supabase/migrations/        DB 스크립트 (번호순)
 public/                     아이콘, 링크 미리보기 이미지
 brand/                      로고 원본

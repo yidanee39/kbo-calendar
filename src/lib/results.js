@@ -1,5 +1,5 @@
 // 경기 결과(점수). 일정 변경처럼 공개 저장소 yidanee39/kbo-calendar-data에 있고, 파일은 results.json이에요.
-// 관리 페이지(/kbo-calendar/admin)에서 직접 입력해요. 나중에 자동으로 받게 되어도 같은 파일에 쓰면 돼요.
+// 관리 페이지(/kbo-calendar/admin)에서 직접 입력해요. 자동으로 받는 스크립트(scripts/fetch-results.mjs)도 같은 파일에 써요.
 import { TEAM_BY_ID } from "../data/teams.js";
 import { KEY_RE, fetchDataFile } from "./changes.js";
 import { readLocal, writeLocal } from "./storage.js";

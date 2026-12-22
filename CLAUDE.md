@@ -48,7 +48,7 @@ npm run build   # dist/
 ## 서버 연결
 
 - Supabase 연결은 `src/lib/supabase.js`의 `BACKEND_READY` 스위치 하나로 켜고 꺼요. 지금은 켜져 있어요(프로젝트 `uzawziymqywqcbwnypzg`, 주소·공개 키는 `.env`).
-- 비밀 키(Supabase secret 키, 카카오 어드민 키, 깃허브 토큰)는 저장소·`.env`·대화에 넣지 않아요. 카카오 어드민 키는 Supabase Vault에만 있어요.
+- 비밀 키(Supabase secret 키, 카카오 어드민 키, 깃허브 토큰, API-Sports 키)는 저장소·`.env`·대화에 넣지 않아요. 카카오 어드민 키는 Supabase Vault에만, API-Sports 키는 `kbo-calendar-data`의 Actions Secrets에만 있어요.
 - DB 스키마·권한·함수는 `supabase/migrations/`의 번호순 SQL 파일(001_init, 002_game_diaries, 003_privacy, 004_diary_per_game, 005_account, 006_kakao_unlink, 007_nickname, 008_events, 009_cheer_team). 이미 실행한 파일은 고치지 않고 새 번호의 파일을 추가해요. SQL Editor에서 실행하는 건 사용자가 해요.
 - 비로그인 사용자는 서버 요청 없이 개인 모드를 쓸 수 있어야 해요. 그룹 화면은 개인 설정 키(`teams`, `view`)를 건드리지 않아요.
 
