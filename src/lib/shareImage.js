@@ -26,7 +26,7 @@ export function startImage(canvas, { from, to, label, address }) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  text("야구달력", 70, 112, 42, { weight: 700, align: "left" });
+  text("직관갈래", 70, 112, 42, { weight: 700, align: "left" });
   text(label, W - 70, 112, 38, { align: "right" });
   text(address, W / 2, H - 46, 30, { color: "rgba(255,255,255,.8)" });
   return { ctx, family, text, fit };

@@ -65,7 +65,7 @@ function CardMaker({ all, myTeams }) {
         <ShareImage
           data={data}
           draw={drawCard}
-          name={`야구달력_직관카드_${periodName(period).replace(/\s/g, "_")}.png`}
+          name={`직관갈래_직관카드_${periodName(period).replace(/\s/g, "_")}.png`}
           alt={`${data.period} 직관 카드. ${data.verdict.title}, 직관 ${data.count}번, ${data.record.win}승 ${data.record.draw}무 ${data.record.lose}패`}
         />
       </section>

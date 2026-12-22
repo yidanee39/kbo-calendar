@@ -15,7 +15,7 @@ export default function Header({ user, checking, subtitle, onGroup, onLogin, onC
       <div className="head-row">
         <h1>
           <Link to={BASE} className="home-link">
-            야구달력
+            직관갈래
           </Link>
           <small>{subtitle ?? `${YEAR} KBO · 3/20 개막`}</small>
         </h1>

@@ -1,6 +1,6 @@
 {
-  "name": "야구달력",
-  "short_name": "야구달력",
+  "name": "직관갈래",
+  "short_name": "직관갈래",
   "start_url": "/kbo-calendar/",
   "scope": "/kbo-calendar/",
   "display": "standalone",
